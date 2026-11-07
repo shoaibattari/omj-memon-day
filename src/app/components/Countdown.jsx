@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { EVENT } from "@/config/event";
 
 function pad(n) {
@@ -18,14 +18,14 @@ function calcTime(targetMs) {
   };
 }
 
+const emptySubscribe = () => () => {};
+
 export default function Countdown() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const targetMs = new Date(EVENT.targetDateISO).getTime();
-  const [time, setTime] = useState({ d: 0, h: 0, m: 0, s: 0, done: false });
+  const [time, setTime] = useState(() => calcTime(targetMs));
 
   useEffect(() => {
-    setMounted(true);
-    setTime(calcTime(targetMs));
     const interval = setInterval(() => {
       setTime(calcTime(targetMs));
     }, 1000);
