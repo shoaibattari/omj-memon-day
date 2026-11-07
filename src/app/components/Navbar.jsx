@@ -2,11 +2,11 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-
-const REGISTER_URL = "https://forms.gle/5DPXQKVufUGSsJ3T6";
+import { EVENT } from "@/config/event";
 
 export default function Navbar({ showBack = false }) {
   const [scrolled, setScrolled] = useState(false);
+  const [regModalOpen, setRegModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -15,85 +15,171 @@ export default function Navbar({ showBack = false }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleRegisterClick = (e) => {
+    if (!EVENT.links.registrationUrl) {
+      e.preventDefault();
+      setRegModalOpen(true);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-[100] px-3 sm:px-5 pt-3">
-      <nav
-        aria-label="Main"
-        className={`mx-auto max-w-6xl h-14 sm:h-16 flex items-center justify-between gap-3 pl-2 pr-2 sm:pl-3 sm:pr-3 rounded-2xl sm:rounded-full border backdrop-blur-xl transition-all duration-300 ${
-          scrolled
-            ? "bg-[#040e24]/85 border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.55)]"
-            : "bg-[#071638]/55 border-white/[0.08] shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
-        }`}
-      >
-        {/* Brand */}
-        <Link href="/" className="group flex items-center gap-2.5 min-w-0">
-          <span className="shrink-0 rounded-full p-[2px] bg-gradient-to-br from-[#ffdb15] via-[#f59e0b] to-[#38bdf8]">
-            <span className="relative block w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-white">
-              <Image src="/omj-logo.png" fill sizes="40px" alt="OMJ" className="object-contain p-0.5" priority />
-            </span>
-          </span>
-          <span className="min-w-0 leading-none" style={{ fontFamily: "Oswald, sans-serif" }}>
-            <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-200/60 mb-1 truncate">
-              The Okhai Memon Jamat
-            </span>
-            <span className="block text-sm sm:text-lg font-bold uppercase tracking-wide text-white truncate">
-              <span className="hidden min-[380px]:inline">Karachi </span><span className="text-[#ffdb15]">Youth Talk</span>
-              <span className="hidden sm:inline"> 2026</span>
-            </span>
-          </span>
-        </Link>
+    <>
+      <header className="sticky top-0 z-[100] px-3 sm:px-6 pt-3">
+        <nav
+          aria-label="Main Navigation"
+          className={`mx-auto max-w-6xl h-16 sm:h-20 flex items-center justify-between gap-3 px-3 sm:px-5 rounded-2xl sm:rounded-full border backdrop-blur-xl transition-all duration-300 ${
+            scrolled
+              ? "bg-[#FFF9F0]/95 border-[#D5A14A]/40 shadow-[0_10px_35px_rgba(61,34,51,0.08)]"
+              : "bg-[#FFF9F0]/85 border-[#D5A14A]/25 shadow-[0_4px_20px_rgba(61,34,51,0.04)]"
+          }`}
+        >
+          {/* Brand with both logos */}
+          <Link href="/" className="group flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="flex items-center -space-x-2 sm:-space-x-1 shrink-0">
+              {/* Bantva Memon Jamat Logo */}
+              <span className="relative z-10 block w-9 h-9 sm:w-11 sm:h-11 rounded-full p-[2px] bg-gradient-to-br from-[#D5A14A] to-[#69083F] shadow-sm">
+                <span className="relative block w-full h-full rounded-full overflow-hidden bg-white">
+                  <Image
+                    src={EVENT.assets.bmjLogo}
+                    fill
+                    sizes="44px"
+                    alt="Bantva Memon Jamat"
+                    className="object-contain p-0.5"
+                    priority
+                  />
+                </span>
+              </span>
 
-        {/* Event chip (desktop) */}
-        <div className="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-sky-100/80">
-          <span className="relative flex w-2 h-2">
-            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
-            <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
-          </span>
-          Sun, 27 Sep · 7:00 PM
-        </div>
+              {/* Rise N Shine Logo */}
+              <span className="relative z-20 block w-9 h-9 sm:w-11 sm:h-11 rounded-full p-[2px] bg-gradient-to-br from-[#69083F] to-[#D5A14A] shadow-sm">
+                <span className="relative block w-full h-full rounded-full overflow-hidden bg-white">
+                  <Image
+                    src={EVENT.assets.riseNShineLogo}
+                    fill
+                    sizes="44px"
+                    alt="Rise N Shine Female Empowerment"
+                    className="object-cover"
+                    priority
+                  />
+                </span>
+              </span>
+            </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {showBack ? (
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 rounded-full text-sm font-semibold text-white/90 bg-white/[0.06] border border-white/10 hover:bg-white/[0.12] hover:text-white transition-colors"
-            >
-              <span aria-hidden>←</span> Home
-            </Link>
-          ) : (
-            <>
+            <div className="min-w-0 leading-tight">
+              <span className="hidden sm:block text-[11px] font-bold uppercase tracking-[0.14em] text-[#69083F]">
+                BMJ &amp; Rise N Shine Present
+              </span>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base sm:text-xl font-extrabold tracking-tight text-[#3D2233]">
+                  Ba Hunar <span className="text-[#69083F]">Ba Ikhtiyar</span>
+                </span>
+                <span
+                  dir="rtl"
+                  className="font-urdu hidden min-[400px]:inline text-xs sm:text-sm text-[#69083F] font-semibold"
+                >
+                  با ہنر با اختیار
+                </span>
+              </div>
+            </div>
+          </Link>
+
+          {/* Event Chip (Desktop) */}
+          <div className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9D7EB]/50 border border-[#D5A14A]/30 text-xs font-semibold text-[#69083F]">
+            <span className="relative flex w-2 h-2">
+              <span className="absolute inset-0 rounded-full bg-[#69083F] animate-ping opacity-75" />
+              <span className="relative w-2 h-2 rounded-full bg-[#69083F]" />
+            </span>
+            Sun, 15 Nov · 3:30 PM PKT
+          </div>
+
+          {/* Navigation Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {showBack ? (
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#69083F] bg-[#FFF9F0] border border-[#D5A14A]/50 hover:bg-[#F4E4EB] transition-colors"
+              >
+                <span aria-hidden>←</span> Home
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/dp"
+                  className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold text-[#3D2233] hover:text-[#69083F] hover:bg-[#F4E4EB]/60 transition-colors"
+                >
+                  <span aria-hidden className="hidden sm:inline">🖼️</span>
+                  <span>
+                    <span className="hidden sm:inline">Make </span>DP
+                  </span>
+                </Link>
+                <Link
+                  href="/pass"
+                  className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold text-[#3D2233] hover:text-[#69083F] hover:bg-[#F4E4EB]/60 transition-colors"
+                >
+                  <span aria-hidden className="hidden sm:inline">🎟️</span>
+                  <span>
+                    <span className="hidden sm:inline">Entry </span>Pass
+                  </span>
+                </Link>
+                <a
+                  href={EVENT.links.registrationUrl || "#"}
+                  onClick={handleRegisterClick}
+                  className="group inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold text-[#FFF9F0] bg-gradient-to-r from-[#69083F] to-[#4D052E] border border-[#D5A14A] shadow-[0_4px_16px_rgba(105,8,63,0.3)] hover:shadow-[0_6px_22px_rgba(105,8,63,0.45)] transition-all"
+                >
+                  Register
+                  <span
+                    aria-hidden
+                    className="hidden sm:inline transition-transform group-hover:translate-x-0.5 text-[#F2CE87]"
+                  >
+                    →
+                  </span>
+                </a>
+              </>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      {/* Registration Coming Soon Modal */}
+      {regModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          onClick={() => setRegModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[#FFF9F0] border-2 border-[#D5A14A] rounded-3xl p-6 sm:p-8 text-center shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#E9D7EB] text-[#69083F] flex items-center justify-center text-2xl mb-4 border border-[#D5A14A]/40">
+              📋
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold text-[#69083F] mb-2 font-serif-luxury">
+              Registration Link Coming Soon
+            </h3>
+            <p className="text-sm text-[#3D2233]/80 leading-relaxed mb-6">
+              Official registration for <strong className="text-[#69083F]">Ba Hunar Ba Ikhtiyar</strong> is opening shortly. Admission is completely free with limited seats at Hoor Bai Hajiani Bantva Memon Community Hall.
+            </p>
+            <div className="flex flex-col gap-2.5">
               <Link
                 href="/dp"
-                className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full text-sm font-semibold text-white/90 hover:text-[#ffdb15] hover:bg-white/[0.06] transition-colors"
+                onClick={() => setRegModalOpen(false)}
+                className="w-full py-3 px-4 rounded-full text-sm font-bold text-[#FFF9F0] bg-[#69083F] border border-[#D5A14A] hover:bg-[#4D052E] transition-colors"
               >
-                <span aria-hidden className="hidden sm:inline">🖼️</span>
-                <span>
-                  <span className="hidden sm:inline">Make </span>DP
-                </span>
+                Create Your Attendee DP Now
               </Link>
-              <Link
-                href="/pass"
-                className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full text-sm font-semibold text-white/90 hover:text-[#ffdb15] hover:bg-white/[0.06] transition-colors"
+              <button
+                type="button"
+                onClick={() => setRegModalOpen(false)}
+                className="w-full py-2.5 px-4 rounded-full text-sm font-bold text-[#69083F] hover:bg-[#F4E4EB] transition-colors"
               >
-                <span aria-hidden className="hidden sm:inline">🎟️</span>
-                <span>
-                  <span className="hidden sm:inline">Entry </span>Pass
-                </span>
-              </Link>
-              <a
-                href={REGISTER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 sm:px-5 rounded-full text-sm font-bold text-[#030b1e] bg-gradient-to-r from-[#ffdb15] to-[#f59e0b] shadow-[0_4px_18px_rgba(255,219,21,0.35)] hover:shadow-[0_6px_26px_rgba(255,219,21,0.6)] transition-shadow"
-              >
-                Register
-                <span aria-hidden className="hidden sm:inline transition-transform group-hover:translate-x-0.5">→</span>
-              </a>
-            </>
-          )}
+                Close
+              </button>
+            </div>
+          </div>
         </div>
-      </nav>
-    </header>
+      )}
+    </>
   );
 }

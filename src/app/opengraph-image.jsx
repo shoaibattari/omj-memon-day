@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { EVENT } from "@/config/event";
 
-export const alt = "Karachi Youth Talk 2026 | The Okhai Memon Jamat";
+export const alt = `${EVENT.titleEnglish} | ${EVENT.eventLabel}`;
 export const size = {
   width: 1200,
   height: 630,
@@ -10,19 +11,19 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
-  let logoSrc = null;
-  let speakerSrc = null;
+  let bmjLogoSrc = null;
+  let riseNShineLogoSrc = null;
 
   try {
-    const logoData = await readFile(join(process.cwd(), "public", "omj-logo.png"));
-    logoSrc = `data:image/png;base64,${logoData.toString("base64")}`;
+    const bmjData = await readFile(join(process.cwd(), "public", "bmj-logo.png"));
+    bmjLogoSrc = `data:image/png;base64,${bmjData.toString("base64")}`;
   } catch (e) {
     // fallback
   }
 
   try {
-    const speakerData = await readFile(join(process.cwd(), "public", "speaker-soban.jpeg"));
-    speakerSrc = `data:image/jpeg;base64,${speakerData.toString("base64")}`;
+    const rnsData = await readFile(join(process.cwd(), "public", "rise-n-shine-logo.jpg"));
+    riseNShineLogoSrc = `data:image/jpeg;base64,${rnsData.toString("base64")}`;
   } catch (e) {
     // fallback
   }
@@ -36,14 +37,14 @@ export default async function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "linear-gradient(135deg, #030b1e 0%, #071e4a 55%, #020712 100%)",
-          padding: "46px 54px",
+          background: "linear-gradient(135deg, #FFF9F0 0%, #FAF2F6 45%, #E9D7EB 100%)",
+          padding: "50px 60px",
           fontFamily: "sans-serif",
           position: "relative",
-          border: "8px solid #2563eb",
+          border: "12px solid #D5A14A",
         }}
       >
-        {/* Top Header Row */}
+        {/* Top Header Row with both logos */}
         <div
           style={{
             display: "flex",
@@ -52,38 +53,47 @@ export default async function OpenGraphImage() {
             width: "100%",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            {logoSrc && (
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            {bmjLogoSrc && (
               <img
-                src={logoSrc}
-                width={68}
-                height={68}
-                style={{ objectFit: "contain" }}
-                alt="OMJ Logo"
+                src={bmjLogoSrc}
+                width={70}
+                height={70}
+                style={{ objectFit: "contain", borderRadius: "50%", background: "#FFFFFF", padding: "4px" }}
+                alt="BMJ"
+              />
+            )}
+            {riseNShineLogoSrc && (
+              <img
+                src={riseNShineLogoSrc}
+                width={70}
+                height={70}
+                style={{ objectFit: "cover", borderRadius: "50%", border: "2px solid #D5A14A" }}
+                alt="Rise N Shine"
               />
             )}
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
-                  fontSize: "24px",
+                  fontSize: "20px",
                   fontWeight: 800,
-                  color: "#ffffff",
-                  letterSpacing: "0.08em",
+                  color: "#69083F",
+                  letterSpacing: "0.1em",
                   textTransform: "uppercase",
                 }}
               >
-                The Okhai Memon Jamat
+                Bantva Memon Jamat &amp; Rise N Shine
               </span>
               <span
                 style={{
-                  fontSize: "13px",
-                  color: "#38bdf8",
-                  letterSpacing: "0.14em",
+                  fontSize: "14px",
+                  color: "#3D2233",
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
                   fontWeight: 700,
                 }}
               >
-                Youth Affairs & Development Presents
+                Present Free Masterclass For Women
               </span>
             </div>
           </div>
@@ -92,167 +102,89 @@ export default async function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              background: "rgba(255, 219, 21, 0.15)",
-              border: "2px solid #ffdb15",
+              background: "#69083F",
+              border: "2px solid #D5A14A",
               borderRadius: "50px",
-              padding: "10px 22px",
+              padding: "10px 24px",
+              color: "#FFF9F0",
+              fontWeight: 800,
+              fontSize: "16px",
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
             }}
           >
-            <span
-              style={{
-                fontSize: "15px",
-                fontWeight: 800,
-                color: "#ffdb15",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-              }}
-            >
-              Free Entry • Open For All
-            </span>
+            Limited Seats • Free Entry
           </div>
         </div>
 
-        {/* Center Section: Main Title & Keynote Speaker */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginTop: "12px",
-            marginBottom: "12px",
-          }}
-        >
-          <div
+        {/* Center Main Headline */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <span
             style={{
-              display: "flex",
-              flexDirection: "column",
-              maxWidth: speakerSrc ? "760px" : "100%",
+              fontSize: "58px",
+              fontWeight: 900,
+              color: "#69083F",
+              lineHeight: 1.05,
+              textTransform: "uppercase",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                fontSize: "66px",
-                fontWeight: 900,
-                color: "#ffffff",
-                lineHeight: 1.02,
-                letterSpacing: "-0.01em",
-                textTransform: "uppercase",
-              }}
-            >
-              <span style={{ marginRight: "20px" }}>KARACHI</span>
-              <span style={{ color: "#ffdb15", marginRight: "20px" }}>YOUTH TALK</span>
-              <span>2026</span>
-            </div>
-
-            <div
-              style={{
-                marginTop: "14px",
-                fontSize: "23px",
-                fontWeight: 700,
-                color: "#60a5fa",
-                letterSpacing: "0.03em",
-                textTransform: "uppercase",
-              }}
-            >
-              The Future of Youth: From Threats to Opportunities
-            </div>
-
-            <div
-              style={{
-                marginTop: "12px",
-                fontSize: "17px",
-                color: "rgba(224, 242, 254, 0.8)",
-                lineHeight: 1.45,
-              }}
-            >
-              Gain clear career direction, leadership mindset, and interactive guidance directly from Soban Attari.
-            </div>
-          </div>
-
-          {speakerSrc && (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                background: "rgba(15, 23, 42, 0.85)",
-                border: "2px solid rgba(255, 219, 21, 0.8)",
-                borderRadius: "20px",
-                padding: "14px 18px",
-                boxShadow: "0 15px 35px rgba(0,0,0,0.6)",
-              }}
-            >
-              <img
-                src={speakerSrc}
-                width={155}
-                height={185}
-                style={{
-                  objectFit: "cover",
-                  borderRadius: "14px",
-                  border: "2px solid rgba(255, 255, 255, 0.2)",
-                }}
-                alt="Soban Attari"
-              />
-              <div
-                style={{
-                  marginTop: "10px",
-                  fontSize: "16px",
-                  fontWeight: 800,
-                  color: "#ffffff",
-                  textAlign: "center",
-                }}
-              >
-                Soban Attari
-              </div>
-              <div
-                style={{
-                  fontSize: "12px",
-                  color: "#ffdb15",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                Keynote Speaker
-              </div>
-            </div>
-          )}
+            BA HUNAR BA IKHTIYAR
+          </span>
+          <span
+            style={{
+              fontSize: "36px",
+              fontWeight: 900,
+              color: "#3D2233",
+              letterSpacing: "0.02em",
+              textTransform: "uppercase",
+            }}
+          >
+            ZERO TO PRO — Learn to Use AI to Earn from Home
+          </span>
+          <span
+            style={{
+              fontSize: "22px",
+              color: "#69083F",
+              fontWeight: 700,
+            }}
+          >
+            Empowering Women with Practical Artificial Intelligence Skills
+          </span>
         </div>
 
-        {/* Bottom Logistics Row */}
+        {/* Bottom Details Row */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "rgba(30, 58, 138, 0.4)",
-            border: "1px solid rgba(56, 189, 248, 0.35)",
-            borderRadius: "14px",
-            padding: "14px 24px",
+            background: "rgba(255, 255, 255, 0.95)",
+            border: "2px solid #D5A14A",
+            borderRadius: "20px",
+            padding: "18px 30px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontSize: "20px" }}>📅</span>
-            <span style={{ fontSize: "16px", color: "#ffffff", fontWeight: 700 }}>
-              Sunday, 27 September 2026
+          <div style={{ display: "flex", gap: "30px", alignItems: "center" }}>
+            <span style={{ fontSize: "18px", fontWeight: 800, color: "#69083F" }}>
+              Sunday, 15 Nov 2026
+            </span>
+            <span style={{ fontSize: "18px", fontWeight: 800, color: "#3D2233" }}>
+              3:30 PM PKT
+            </span>
+            <span style={{ fontSize: "18px", fontWeight: 700, color: "#3D2233" }}>
+              Hoor Bai Hajiani Bantva Memon Community Hall
             </span>
           </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontSize: "20px" }}>🕖</span>
-            <span style={{ fontSize: "16px", color: "#ffffff", fontWeight: 700 }}>
-              7:00 PM – 9:00 PM
-            </span>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ fontSize: "20px" }}>📍</span>
-            <span style={{ fontSize: "16px", color: "#ffffff", fontWeight: 700 }}>
-              Husein Ebrahim Sports Complex, Karachi
-            </span>
-          </div>
+          <span
+            style={{
+              fontSize: "16px",
+              fontWeight: 800,
+              color: "#69083F",
+              textTransform: "uppercase",
+            }}
+          >
+            Trainer: Ms. Saba Vayani
+          </span>
         </div>
       </div>
     ),

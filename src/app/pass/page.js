@@ -1,30 +1,27 @@
 "use client";
-import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { flushSync } from "react-dom";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { toPng } from "html-to-image";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaCamera, FaDownload, FaUser, FaIdBadge, FaWhatsapp, FaTrashAlt } from "react-icons/fa";
+import {
+  FaCamera,
+  FaDownload,
+  FaUser,
+  FaWhatsapp,
+  FaTrashAlt,
+  FaCheck,
+  FaBriefcase,
+  FaSearchPlus,
+  FaSearchMinus,
+  FaInfoCircle,
+} from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { EVENT } from "@/config/event";
 
 const EXPORT_WIDTH = 1080;
 const MAX_ZOOM = 2.5;
-
-// Stable pass number derived from the name, so the same person always gets the same pass
-const passNumberFor = (name) => {
-  let h = 0;
-  for (const ch of name.trim().toUpperCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return `KYT26-${String(h % 100000).padStart(5, "0")}`;
-};
-
-// Decorative barcode bar widths generated from the pass number
-const barsFor = (code) =>
-  Array.from({ length: 42 }, (_, i) => {
-    const c = code.charCodeAt(i % code.length) + i * 7;
-    return { w: (c % 3) + 1, gap: ((c >> 2) % 2) + 1 };
-  });
 
 export default function PassPage() {
   const [name, setName] = useState("");
@@ -40,20 +37,23 @@ export default function PassPage() {
   const fileInputRef = useRef(null);
   const dragRef = useRef({ startX: 0, startY: 0, posX: 0, posY: 0, limit: 0 });
 
-  const passNo = useMemo(() => (name.trim() ? passNumberFor(name) : "KYT26-00000"), [name]);
-  const bars = useMemo(() => barsFor(passNo), [passNo]);
-
-  // Max pan so the zoomed photo always covers the circle
   const panLimit = (z) => ((photoRef.current?.offsetWidth || 0) * (z - 1)) / 2;
   const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload a valid image file (PNG or JPEG).");
+      return;
+    }
+
     if (file.size > 10 * 1024 * 1024) {
       toast.error("Photo must be under 10MB");
       return;
     }
+
     const reader = new FileReader();
     reader.onloadend = () => {
       setUserImage(reader.result);
@@ -70,16 +70,22 @@ export default function PassPage() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handleZoom = (z) => {
-    setZoom(z);
-    const limit = panLimit(z);
+  const handleZoomChange = (z) => {
+    const newZoom = Math.min(MAX_ZOOM, Math.max(1, z));
+    setZoom(newZoom);
+    const limit = panLimit(newZoom);
     setPosition((p) => ({ x: clamp(p.x, limit), y: clamp(p.y, limit) }));
   };
 
-  // Drag to reposition (mouse + touch via pointer events)
   const startDrag = (e) => {
     if (!userImage) return;
-    dragRef.current = { startX: e.clientX, startY: e.clientY, posX: position.x, posY: position.y, limit: panLimit(zoom) };
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      posX: position.x,
+      posY: position.y,
+      limit: panLimit(zoom),
+    };
     setIsDragging(true);
   };
 
@@ -105,164 +111,257 @@ export default function PassPage() {
     };
   }, [isDragging, onDrag, endDrag]);
 
+  const generateDataUrl = async () => {
+    if (!passRef.current) return null;
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    const node = passRef.current;
+    return await toPng(node, {
+      cacheBust: true,
+      pixelRatio: EXPORT_WIDTH / node.offsetWidth,
+      backgroundColor: "#FFF9F0",
+    });
+  };
+
   const onDownload = async () => {
     if (!name.trim()) {
       toast.warn("Please enter your name first");
       return;
     }
-    if (!passRef.current) return;
-
-    // Render synchronously so the OMJ logo fallback is in the DOM before capture
-    flushSync(() => setIsGenerating(true));
-    const loadId = toast.loading("Generating your Entry Pass...");
+    setIsGenerating(true);
+    const loadId = toast.loading("Generating your high-resolution Entry Pass...");
     try {
-      const node = passRef.current;
-      const dataUrl = await toPng(node, {
-        cacheBust: true,
-        pixelRatio: EXPORT_WIDTH / node.offsetWidth,
-        backgroundColor: "#020713",
-      });
+      const dataUrl = await generateDataUrl();
+      if (!dataUrl) throw new Error("Could not capture pass");
+
       const link = document.createElement("a");
-      const cleanName = name.trim().replace(/[^a-zA-Z0-9]+/g, "-");
-      link.download = `Karachi-Youth-Talk-2026-Pass-${cleanName}.png`;
+      const cleanName = name.trim().replace(/[^a-zA-Z0-9\u0600-\u06FF]+/g, "-");
+      link.download = `Ba-Hunar-Entry-Pass-${cleanName || "Attendee"}.png`;
       link.href = dataUrl;
       link.click();
-      toast.update(loadId, { render: "Pass downloaded! 🎟️", type: "success", isLoading: false, autoClose: 3000 });
+      toast.update(loadId, {
+        render: "Entry Pass downloaded! 🎟️",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000,
+      });
     } catch (err) {
       console.error(err);
-      toast.update(loadId, { render: "Download failed. Please try again.", type: "error", isLoading: false, autoClose: 3000 });
+      toast.update(loadId, {
+        render: "Download failed. Please try again.",
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
+      });
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const shareToWhatsApp = () => {
-    const text = encodeURIComponent(
-      `🎟️ I've got my Entry Pass for *Karachi Youth Talk 2026* with Keynote Speaker *Soban Attari*!\n\n📅 Sunday, 27 September 2026 • 7:00 PM\n📍 H.E. Sports Complex, Hussainabad, Karachi\n\nGet your pass: ${window.location.origin}/pass\n`
-    );
-    window.open(`https://wa.me/?text=${text}`, "_blank");
+  const shareToWhatsApp = async () => {
+    if (!name.trim()) {
+      toast.warn("Please enter your name first");
+      return;
+    }
+
+    const shareText = `Assalam-o-Alaikum! 🌸\n\nI just generated my Entry Pass for *Ba Hunar Ba Ikhtiyar (با ہنر با اختیار)* — Free AI Masterclass for Women organized by Bantva Memon Jamat & Rise N Shine.\n\n📅 Sunday, 15 November 2026 • 3:30 PM\n📍 Hoor Bai Hajiani Bantva Memon Community Hall\n\nGet your Entry Pass here: ${window.location.origin}/pass`;
+
+    if (navigator.share) {
+      try {
+        setIsGenerating(true);
+        const dataUrl = await generateDataUrl();
+        if (dataUrl) {
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], "ba-hunar-entry-pass.png", { type: "image/png" });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Ba Hunar Ba Ikhtiyar Entry Pass",
+              text: shareText,
+            });
+            toast.success("Shared successfully!");
+            setIsGenerating(false);
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to text link share
+      } finally {
+        setIsGenerating(false);
+      }
+    }
+
+    const url = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(url, "_blank");
   };
 
-  const inputClass =
-    "w-full pl-11 pr-4 py-3.5 bg-[#020817]/80 border border-white/15 rounded-xl text-white text-[15px] placeholder-slate-500 focus:outline-none focus:border-[#ffdb15] focus:ring-2 focus:ring-[#ffdb15]/20 transition-all font-semibold";
-
-  const infoCells = [
-    { label: "Date", value: "Sun, 27 Sep" },
-    { label: "Time", value: "7:00 PM" },
-    { label: "Entry", value: "Free" },
-  ];
+  const initials = name.trim()
+    ? name
+        .trim()
+        .split(" ")
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "★";
 
   return (
-    <div className="min-h-screen bg-[#020713] text-[#f0f6ff] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#FFF9F0] text-[#3D2233] flex flex-col overflow-x-clip selection:bg-[#E9D7EB] selection:text-[#69083F]">
       <Navbar showBack />
-      <ToastContainer position="top-center" theme="dark" autoClose={2500} hideProgressBar />
+      <ToastContainer position="top-center" theme="light" autoClose={2500} hideProgressBar />
 
-      <main className="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Header */}
-        <div className="text-center mb-8 sm:mb-10">
-          <h1
-            style={{ fontFamily: "Oswald, sans-serif" }}
-            className="text-3xl sm:text-5xl font-bold uppercase text-white tracking-wide"
-          >
-            Get Your <span className="grad-gold">Entry Pass</span>
+        <div className="text-center mb-8 sm:mb-12 space-y-2">
+          <span className="badge-gold">Personalized Entry Pass</span>
+          <h1 className="font-serif-luxury text-3xl sm:text-5xl font-black text-[#69083F] uppercase tracking-wide">
+            Get Your Entry Pass
           </h1>
-          <p className="text-sm text-slate-400 mt-2">Add your photo and name — then download your personal pass.</p>
+          <p className="text-xs sm:text-sm text-[#3D2233]/80 max-w-lg mx-auto">
+            Generate and download your masterclass entry pass. Photo is optional.
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-          {/* ---------- PREVIEW ---------- */}
-          <div className="w-full max-w-[380px] mx-auto lg:sticky lg:top-24" style={{ containerType: "inline-size" }}>
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* PASS PREVIEW CONTAINER */}
+          <div className="lg:col-span-6 w-full max-w-[480px] mx-auto lg:sticky lg:top-24">
             <div
-              ref={passRef}
-              className="relative w-full overflow-hidden flex flex-col select-none"
-              style={{
-                aspectRatio: "2 / 3",
-                borderRadius: "6cqw",
-                border: "0.8cqw solid rgba(255, 219, 21, 0.85)",
-                background: [
-                  "repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 1.4cqw, transparent 1.4cqw 2.8cqw)",
-                  "radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.25) 0%, transparent 55%)",
-                  "radial-gradient(circle at 50% 35%, #0d3180 0%, #041030 60%, #020713 100%)",
-                ].join(", "),
-              }}
+              style={{ containerType: "inline-size" }}
+              className="w-full drop-shadow-2xl rounded-[32px] overflow-hidden"
             >
-              {/* Light beams */}
               <div
-                className="absolute pointer-events-none"
+                ref={passRef}
+                className="relative w-full overflow-hidden flex flex-col justify-between select-none"
                 style={{
-                  top: "-12cqw",
-                  left: "50%",
-                  width: "140cqw",
-                  height: "90cqw",
-                  transform: "translateX(-50%)",
-                  background: "conic-gradient(from 180deg at 50% 0%, transparent 150deg, rgba(255,219,21,0.10) 165deg, transparent 172deg, rgba(56,189,248,0.10) 188deg, transparent 195deg, rgba(255,219,21,0.10) 205deg, transparent 212deg)",
+                  background: [
+                    "radial-gradient(ellipse at 85% 15%, rgba(233, 215, 235, 0.8) 0%, transparent 50%)",
+                    "radial-gradient(ellipse at 15% 85%, rgba(215, 221, 200, 0.7) 0%, transparent 50%)",
+                    "radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFF9F0 70%, #F4E4EB 100%)",
+                  ].join(", "),
+                  border: "1.2cqw solid #D5A14A",
+                  borderRadius: "5cqw",
+                  padding: "4.5cqw",
                 }}
-              />
+              >
+                {/* Decorative Dashed Inner Border */}
+                <div
+                  className="absolute pointer-events-none inset-[1cqw] rounded-[4cqw]"
+                  style={{ border: "0.25cqw dashed rgba(213, 161, 74, 0.55)" }}
+                />
 
-              {/* ===== Main section ===== */}
-              <div className="relative flex-1 flex flex-col items-center" style={{ padding: "6cqw 6cqw 0" }}>
-                {/* Branding */}
-                <div className="flex items-center w-full" style={{ gap: "3cqw" }}>
-                  <Image
-                    src="/omj-logo.png"
-                    alt="OMJ"
-                    width={160}
-                    height={160}
-                    preload
-                    className="rounded-full bg-white object-contain shrink-0"
-                    style={{ width: "13cqw", height: "13cqw", padding: "0.6cqw", border: "0.6cqw solid #ffdb15" }}
-                  />
-                  <div className="flex-1" style={{ lineHeight: 1.1 }}>
-                    <p
-                      style={{ fontFamily: "Oswald, sans-serif", fontSize: "3.2cqw", letterSpacing: "0.12em" }}
-                      className="font-bold uppercase text-sky-100/85"
+                {/* Top Banner: Organizers & Free Entry Pill */}
+                <div className="relative flex items-center justify-between w-full z-10 pb-3 border-b border-[#D5A14A]/30">
+                  <div className="flex items-center" style={{ gap: "2cqw" }}>
+                    <div
+                      className="rounded-full bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-sm"
+                      style={{
+                        width: "9cqw",
+                        height: "9cqw",
+                        border: "0.35cqw solid #D5A14A",
+                        padding: "0.35cqw",
+                      }}
                     >
-                      The Okhai Memon Jamat
-                    </p>
-                    <p style={{ fontFamily: "Bebas Neue, sans-serif", fontSize: "7cqw", letterSpacing: "0.04em" }} className="text-[#ffdb15]">
-                      Karachi Youth Talk 2026
-                    </p>
+                      <Image
+                        src={EVENT.assets.bmjLogo}
+                        alt="BMJ"
+                        width={100}
+                        height={100}
+                        priority
+                        className="object-contain"
+                      />
+                    </div>
+                    <div
+                      className="rounded-full bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-sm"
+                      style={{
+                        width: "9cqw",
+                        height: "9cqw",
+                        border: "0.35cqw solid #D5A14A",
+                      }}
+                    >
+                      <Image
+                        src={EVENT.assets.riseNShineLogo}
+                        alt="Rise N Shine"
+                        width={100}
+                        height={100}
+                        priority
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p
+                        style={{ fontSize: "2.1cqw" }}
+                        className="font-bold uppercase tracking-wider text-[#69083F]"
+                      >
+                        Bantva Memon Jamat &amp; Rise N Shine
+                      </p>
+                      <p
+                        style={{ fontSize: "3.2cqw" }}
+                        className="font-black text-[#3D2233]"
+                      >
+                        Official Entry Pass
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="rounded-full bg-[#69083F] text-[#FFF9F0] font-black uppercase shrink-0"
+                    style={{
+                      fontSize: "2.2cqw",
+                      padding: "0.8cqw 2.5cqw",
+                      border: "0.25cqw solid #D5A14A",
+                    }}
+                  >
+                    Free Entry
                   </div>
                 </div>
 
-                {/* Pass title */}
-                <div
-                  className="flex items-center justify-center w-full"
-                  style={{ gap: "3cqw", marginTop: "5cqw" }}
-                >
-                  <span style={{ flex: 1, height: "0.4cqw", background: "linear-gradient(90deg, transparent, #ffdb15)" }} />
-                  <p
-                    className="uppercase text-white"
-                    style={{ fontFamily: "Bebas Neue, sans-serif", fontSize: "9cqw", letterSpacing: "0.18em", lineHeight: 1 }}
+                {/* Event Name Header */}
+                <div className="relative text-center my-3 z-10">
+                  <h3
+                    dir="rtl"
+                    className="font-urdu font-black text-[#69083F]"
+                    style={{ fontSize: "5.5cqw", lineHeight: 1.6 }}
                   >
-                    Entry Pass
+                    {EVENT.titleUrdu}
+                  </h3>
+                  <p
+                    className="font-serif-luxury font-black uppercase text-[#3D2233]"
+                    style={{ fontSize: "4.4cqw", lineHeight: 1.1 }}
+                  >
+                    {EVENT.titleEnglish}
                   </p>
-                  <span style={{ flex: 1, height: "0.4cqw", background: "linear-gradient(90deg, #ffdb15, transparent)" }} />
+                  <p
+                    className="font-bold text-[#69083F] uppercase tracking-wider"
+                    style={{ fontSize: "2.3cqw", marginTop: "0.4cqw" }}
+                  >
+                    {EVENT.eventLabel} • {EVENT.mainHeading}
+                  </p>
                 </div>
 
-                {/* Photo */}
-                <div className="relative" style={{ marginTop: "5cqw", marginBottom: "5cqw" }}>
-                  <div
-                    className="absolute pointer-events-none rounded-full"
-                    style={{
-                      top: "50%",
-                      left: "50%",
-                      width: "70cqw",
-                      height: "70cqw",
-                      transform: "translate(-50%, -50%)",
-                      background: "radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 65%)",
-                    }}
-                  />
+                {/* Attendee Profile Row */}
+                <div
+                  className="relative rounded-2xl flex items-center p-3 my-2 z-10 shadow-sm"
+                  style={{
+                    background: "rgba(255, 255, 255, 0.95)",
+                    border: "0.3cqw solid #D5A14A",
+                    gap: "3.5cqw",
+                  }}
+                >
+                  {/* Photo or Monogram */}
                   <div
                     ref={photoRef}
                     onPointerDown={startDrag}
-                    className="relative rounded-full overflow-hidden flex items-center justify-center"
+                    className="relative rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-md"
                     style={{
-                      width: "40cqw",
-                      height: "40cqw",
-                      border: "1.1cqw solid #ffdb15",
-                      background: "radial-gradient(circle, #0c245c 0%, #030b1e 100%)",
-                      boxShadow: "0 0 8cqw rgba(255, 219, 21, 0.45)",
+                      width: "22cqw",
+                      height: "22cqw",
+                      border: "0.6cqw solid #D5A14A",
+                      background: userImage
+                        ? "#F4E4EB"
+                        : "linear-gradient(135deg, #FAF2F6 0%, #E9D7EB 100%)",
                       cursor: userImage ? (isDragging ? "grabbing" : "grab") : "pointer",
                       touchAction: userImage ? "none" : "auto",
                     }}
@@ -271,275 +370,274 @@ export default function PassPage() {
                     {userImage ? (
                       <Image
                         src={userImage}
-                        alt="Your photo"
+                        alt="Attendee"
                         fill
                         unoptimized
                         draggable={false}
                         className="object-cover pointer-events-none"
-                        style={{ transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})` }}
-                      />
-                    ) : isGenerating ? (
-                      <Image
-                        src="/omj-logo.png"
-                        alt="OMJ"
-                        fill
-                        sizes="400px"
-                        loading="eager"
-                        draggable={false}
-                        className="object-contain bg-white pointer-events-none"
-                        style={{ padding: "5cqw" }}
+                        style={{
+                          transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,
+                        }}
                       />
                     ) : (
-                      <div className="flex flex-col items-center text-[#ffdb15]/80">
-                        <FaCamera style={{ width: "8cqw", height: "8cqw" }} />
-                        <span style={{ fontFamily: "Oswald, sans-serif", fontSize: "3.6cqw" }} className="font-bold uppercase mt-1">
-                          Add Photo
+                      <div className="flex flex-col items-center justify-center text-center p-1 text-[#69083F]">
+                        <span
+                          style={{ fontSize: "8cqw", fontFamily: "Playfair Display, serif" }}
+                          className="font-black"
+                        >
+                          {initials}
                         </span>
                       </div>
                     )}
                   </div>
-                  <div
-                    className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-black uppercase text-[#030b1e]"
-                    style={{
-                      bottom: "-3cqw",
-                      fontFamily: "Oswald, sans-serif",
-                      fontSize: "3.4cqw",
-                      letterSpacing: "0.1em",
-                      padding: "1cqw 4cqw",
-                      background: "linear-gradient(90deg, #ffdb15, #f59e0b)",
-                      border: "0.45cqw solid #fff",
-                    }}
-                  >
-                    ★ Attendee ★
-                  </div>
-                </div>
 
-                {/* Name */}
-                <h2
-                  className="text-white font-extrabold uppercase text-center truncate max-w-full"
-                  style={{ fontFamily: "Oswald, sans-serif", fontSize: "8cqw", lineHeight: 1.15, textShadow: "0 2px 10px rgba(0,0,0,0.9)" }}
-                >
-                  {name.trim() || "Your Name"}
-                </h2>
-                <p
-                  className="text-sky-400 font-bold uppercase text-center truncate max-w-full"
-                  style={{ fontFamily: "Oswald, sans-serif", fontSize: "4cqw", letterSpacing: "0.12em", marginTop: "1cqw" }}
-                >
-                  {designation.trim() || "Your Designation"}
-                </p>
-
-                {/* Info cells */}
-                <div className="grid grid-cols-3 w-full" style={{ gap: "2.5cqw", marginTop: "6cqw" }}>
-                  {infoCells.map((c) => (
-                    <div
-                      key={c.label}
-                      className="text-center border border-sky-400/30 bg-[#0b2152]/70"
-                      style={{ borderRadius: "3cqw", padding: "2.2cqw 1cqw" }}
+                  {/* Name and Designation */}
+                  <div className="min-w-0 flex-1">
+                    <p
+                      style={{ fontSize: "2cqw" }}
+                      className="font-bold uppercase tracking-wider text-[#69083F]"
                     >
-                      <p className="uppercase text-sky-300/80 font-bold" style={{ fontFamily: "Oswald, sans-serif", fontSize: "2.6cqw", letterSpacing: "0.14em" }}>
-                        {c.label}
-                      </p>
-                      <p className="uppercase text-white font-bold" style={{ fontFamily: "Oswald, sans-serif", fontSize: "4cqw", lineHeight: 1.2 }}>
-                        {c.value}
-                      </p>
-                    </div>
-                  ))}
+                      Attendee Name
+                    </p>
+                    <h2
+                      style={{ fontSize: "4.8cqw", fontFamily: "Playfair Display, serif" }}
+                      className="font-black text-[#3D2233] truncate"
+                    >
+                      {name.trim() || "Your Name"}
+                    </h2>
+                    <p
+                      style={{ fontSize: "2.4cqw" }}
+                      className="font-bold text-[#69083F] uppercase tracking-wide truncate mt-0.5"
+                    >
+                      {designation.trim() || "Honored Participant"}
+                    </p>
+                  </div>
                 </div>
-                <p
-                  className="uppercase text-slate-200 font-semibold text-center"
-                  style={{ fontFamily: "Oswald, sans-serif", fontSize: "3.3cqw", letterSpacing: "0.05em", marginTop: "3cqw" }}
+
+                {/* Event Schedule Info Grid */}
+                <div
+                  className="grid grid-cols-2 gap-2 my-2 text-left z-10"
+                  style={{ fontSize: "2.2cqw" }}
                 >
-                  📍 H.E. Sports Complex, Hussainabad, Karachi
-                </p>
-              </div>
-
-              {/* ===== Perforation ===== */}
-              <div className="relative flex items-center" style={{ height: "10cqw" }}>
-                <span
-                  className="absolute rounded-full bg-[#020713]"
-                  style={{ left: "-5.8cqw", width: "10cqw", height: "10cqw", border: "0.8cqw solid rgba(255, 219, 21, 0.85)" }}
-                />
-                <span
-                  className="w-full"
-                  style={{ margin: "0 7cqw", borderTop: "0.6cqw dashed rgba(255, 219, 21, 0.5)" }}
-                />
-                <span
-                  className="absolute rounded-full bg-[#020713]"
-                  style={{ right: "-5.8cqw", width: "10cqw", height: "10cqw", border: "0.8cqw solid rgba(255, 219, 21, 0.85)" }}
-                />
-              </div>
-
-              {/* ===== Stub ===== */}
-              <div className="relative flex items-center justify-between" style={{ padding: "0 7cqw 6cqw", gap: "4cqw" }}>
-                {/* Keynote */}
-                <div className="flex items-center" style={{ gap: "2.5cqw" }}>
                   <div
-                    className="relative rounded-full overflow-hidden shrink-0"
-                    style={{
-                      width: "14cqw",
-                      height: "14cqw",
-                      border: "0.7cqw solid #38bdf8",
-                      boxShadow: "0 0 4cqw rgba(56, 189, 248, 0.5)",
-                      background: "#0c245c",
-                    }}
+                    className="p-2.5 rounded-xl border border-[#D5A14A]/30 bg-[#FFFFFF]/90"
                   >
-                    <Image
-                      src="/speaker-soban.jpeg"
-                      alt="Soban Attari"
-                      fill
-                      sizes="200px"
-                      draggable={false}
-                      className="object-cover pointer-events-none"
-                      style={{ objectPosition: "top center" }}
-                    />
+                    <p className="font-bold text-[#69083F] uppercase text-[2cqw]">Date &amp; Time</p>
+                    <p className="font-extrabold text-[#3D2233]">Sunday, 15 Nov 2026</p>
+                    <p className="text-[#3D2233]/80">3:30 PM (PKT)</p>
                   </div>
-                  <div style={{ fontFamily: "Oswald, sans-serif", lineHeight: 1.15 }}>
-                    <p className="uppercase text-sky-300 font-bold" style={{ fontSize: "2.6cqw", letterSpacing: "0.14em" }}>
-                      Keynote
-                    </p>
-                    <p className="uppercase text-white font-bold" style={{ fontSize: "4cqw" }}>
-                      Soban Attari
-                    </p>
+
+                  <div
+                    className="p-2.5 rounded-xl border border-[#D5A14A]/30 bg-[#FFFFFF]/90"
+                  >
+                    <p className="font-bold text-[#69083F] uppercase text-[2cqw]">Onsite Venue</p>
+                    <p className="font-extrabold text-[#3D2233] truncate">Hoor Bai Hajiani Hall</p>
+                    <p className="text-[#3D2233]/80 truncate">Bantva Memon Jamat</p>
                   </div>
                 </div>
 
-                {/* Barcode + pass no */}
-                <div className="flex flex-col items-end">
-                  <div className="flex items-stretch bg-white" style={{ height: "9cqw", padding: "1cqw 1.5cqw", borderRadius: "1cqw" }}>
-                    {bars.map((b, i) => (
-                      <span
-                        key={i}
-                        className="bg-[#030b1e]"
-                        style={{ width: `${b.w * 0.28}cqw`, marginRight: `${b.gap * 0.28}cqw` }}
-                      />
-                    ))}
-                  </div>
-                  <p className="font-mono font-bold text-[#ffdb15]" style={{ fontSize: "2.8cqw", letterSpacing: "0.1em", marginTop: "1cqw" }}>
-                    {passNo}
+                {/* Pass Disclaimer Notice */}
+                <div
+                  className="rounded-xl p-2.5 text-center z-10 mt-1"
+                  style={{
+                    background: "rgba(215, 221, 200, 0.75)",
+                    border: "0.2cqw solid #D7DDC8",
+                  }}
+                >
+                  <p
+                    style={{ fontSize: "1.9cqw" }}
+                    className="font-bold text-[#3D2233] leading-tight"
+                  >
+                    ✦ Decorative Attendee Pass • Official registration required for admission. Does not guarantee seating.
                   </p>
                 </div>
               </div>
             </div>
 
-            {userImage && (
-              <p className="text-xs text-slate-400 text-center mt-3">👆 Zoom in, then drag the photo to adjust</p>
-            )}
+            <p className="text-center text-xs text-[#3D2233]/70 mt-3 font-medium">
+              Save your pass on your mobile device for event day
+            </p>
           </div>
 
-          {/* ---------- FORM ---------- */}
-          <div className="w-full max-w-[440px] mx-auto lg:mx-0 bg-gradient-to-b from-[#0a193f]/95 to-[#020718]/95 border border-white/10 border-t-2 border-t-[#ffdb15]/70 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_15px_40px_rgba(0,0,0,0.5)]">
-            <div className="pb-5 border-b border-white/10">
-              <h2 className="text-lg font-bold text-white" style={{ fontFamily: "Oswald, sans-serif" }}>
-                Your Details
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">Preview updates as you type.</p>
-            </div>
+          {/* FORM CONTROLS */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl border border-[#D5A14A]/40 space-y-6">
+              <div>
+                <h2 className="font-serif-luxury text-2xl font-bold text-[#69083F]">
+                  Pass Personalization
+                </h2>
+                <p className="text-xs text-[#3D2233]/80 mt-1">
+                  Fill in your details to generate your customized attendee pass.
+                </p>
+              </div>
 
-            {/* Photo */}
-            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
-            {!userImage ? (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-3 py-4 border-2 border-dashed border-white/20 hover:border-[#ffdb15] hover:bg-[#ffdb15]/5 rounded-xl text-sm font-bold text-white transition-colors"
-              >
-                <FaCamera className="text-[#ffdb15]" /> Upload Your Photo
-              </button>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/25 hover:bg-sky-500/20 transition-colors"
-                  >
-                    <FaCamera /> Change Photo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={removePhoto}
-                    aria-label="Remove photo"
-                    className="px-4 py-2.5 rounded-xl text-rose-400 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition-colors"
-                  >
-                    <FaTrashAlt />
-                  </button>
-                </div>
-                <label className="flex items-center gap-3 text-xs text-slate-300">
-                  <span className="shrink-0 font-semibold">Zoom</span>
-                  <input
-                    type="range"
-                    min="1"
-                    max={MAX_ZOOM}
-                    step="0.05"
-                    value={zoom}
-                    onChange={(e) => handleZoom(parseFloat(e.target.value))}
-                    className="w-full accent-[#ffdb15] cursor-pointer"
-                  />
-                  <span className="w-10 text-right font-mono text-[#ffdb15]">{Math.round(zoom * 100)}%</span>
+              {/* Disclaimer callout */}
+              <div className="panel-sage p-4 rounded-2xl flex items-start gap-3 border border-[#D7DDC8]">
+                <FaInfoCircle className="text-[#69083F] text-base shrink-0 mt-0.5" />
+                <p className="text-xs text-[#3D2233]/90 leading-relaxed font-medium">
+                  <strong>Important Note:</strong> This client-generated pass is a decorative souvenir and attendee identifier. Official registration is required for event hall admission.
+                </p>
+              </div>
+
+              {/* Name Input */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#69083F]">
+                  Full Name <span className="text-red-500">*</span>
                 </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#69083F]/60">
+                    <FaUser />
+                  </div>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    maxLength={40}
+                    className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] border border-[#D5A14A]/40 rounded-xl text-sm font-semibold text-[#3D2233] placeholder:text-[#3D2233]/40 focus:outline-none focus:ring-2 focus:ring-[#69083F] focus:border-transparent transition-all"
+                  />
+                </div>
               </div>
-            )}
 
-            {/* Name */}
-            <div className="space-y-2">
-              <label htmlFor="pass-name" className="block text-xs font-bold text-slate-300 uppercase tracking-widest">
-                Full Name
-              </label>
-              <div className="relative">
-                <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm" />
+              {/* Designation Input */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#69083F]">
+                  About You (Optional)
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#69083F]/60">
+                    <FaBriefcase />
+                  </div>
+                  <input
+                    type="text"
+                    value={designation}
+                    onChange={(e) => setDesignation(e.target.value)}
+                    placeholder="e.g. Student, Homemaker, Entrepreneur"
+                    maxLength={40}
+                    className="w-full pl-10 pr-4 py-3 bg-[#FFFFFF] border border-[#D5A14A]/40 rounded-xl text-sm font-semibold text-[#3D2233] placeholder:text-[#3D2233]/40 focus:outline-none focus:ring-2 focus:ring-[#69083F] focus:border-transparent transition-all"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {["Student", "Homemaker", "Entrepreneur", "Freelancer", "Teacher"].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setDesignation(preset)}
+                      className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FAF2F6] hover:bg-[#E9D7EB] text-[#69083F] border border-[#D5A14A]/30 transition-colors"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Photo Input (Optional) */}
+              <div className="space-y-2 pt-2 border-t border-[#D5A14A]/20">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#69083F]">
+                    Photo (Optional)
+                  </label>
+                  {userImage && (
+                    <button
+                      type="button"
+                      onClick={removePhoto}
+                      className="text-xs text-red-600 font-bold hover:underline flex items-center gap-1"
+                    >
+                      <FaTrashAlt className="text-[10px]" /> Remove photo
+                    </button>
+                  )}
+                </div>
+
                 <input
-                  id="pass-name"
-                  type="text"
-                  maxLength={24}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Muhammad Shoaib"
-                  className={inputClass}
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleImageChange}
+                  className="hidden"
                 />
-              </div>
-            </div>
 
-            {/* Designation */}
-            <div className="space-y-2">
-              <label htmlFor="pass-designation" className="block text-xs font-bold text-slate-300 uppercase tracking-widest">
-                Designation
-              </label>
-              <div className="relative">
-                <FaIdBadge className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm" />
-                <input
-                  id="pass-designation"
-                  type="text"
-                  maxLength={30}
-                  value={designation}
-                  onChange={(e) => setDesignation(e.target.value)}
-                  placeholder="e.g. Student, Software Engineer"
-                  className={inputClass}
-                />
-              </div>
-            </div>
+                {!userImage ? (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-2 border-dashed border-[#D5A14A]/50 bg-[#FAF2F6]/60 hover:bg-[#E9D7EB]/40 rounded-2xl p-6 text-center cursor-pointer transition-colors space-y-2"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-[#FFF9F0] border border-[#D5A14A] text-[#69083F] flex items-center justify-center mx-auto text-lg shadow-sm">
+                      <FaCamera />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-[#69083F]">
+                        Click to add a photo to your pass
+                      </p>
+                      <p className="text-[11px] text-[#3D2233]/70">
+                        PNG or JPEG up to 10MB • Processed locally
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="panel-sage p-4 rounded-2xl space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#3D2233] flex items-center gap-1.5">
+                        <FaCheck className="text-emerald-600 text-xs" /> Photo loaded
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="text-xs font-bold text-[#69083F] underline"
+                      >
+                        Change photo
+                      </button>
+                    </div>
 
-            {/* Actions */}
-            <div className="pt-2 space-y-3">
-              <button
-                type="button"
-                onClick={onDownload}
-                disabled={isGenerating || !name.trim()}
-                className="w-full flex items-center justify-center gap-2.5 py-4 rounded-xl bg-gradient-to-r from-[#ffdb15] to-[#f59e0b] text-[#030b1e] text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-[#ffdb15]/20 hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <FaDownload /> {isGenerating ? "Generating..." : "Download Pass"}
-              </button>
-              <button
-                type="button"
-                onClick={shareToWhatsApp}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebd5a] text-white text-sm font-bold transition-colors"
-              >
-                <FaWhatsapp size={16} /> Share on WhatsApp
-              </button>
-              <p className="text-center text-[11px] text-slate-500">🔒 Your photo stays on your device.</p>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-[#3D2233]">
+                        <span>Zoom</span>
+                        <span>{Math.round(zoom * 100)}%</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FaSearchMinus className="text-xs text-[#69083F]" />
+                        <input
+                          type="range"
+                          min="1"
+                          max={MAX_ZOOM}
+                          step="0.05"
+                          value={zoom}
+                          onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
+                          className="w-full accent-[#69083F] cursor-pointer"
+                        />
+                        <FaSearchPlus className="text-xs text-[#69083F]" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-3 pt-4 border-t border-[#D5A14A]/20">
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  disabled={isGenerating}
+                  className="btn-burgundy w-full py-4 text-sm font-bold flex items-center justify-center gap-2"
+                >
+                  <FaDownload />
+                  <span>{isGenerating ? "Preparing Pass..." : "Download Entry Pass"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={shareToWhatsApp}
+                  disabled={isGenerating}
+                  className="btn-whatsapp w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2"
+                >
+                  <FaWhatsapp className="text-lg" />
+                  <span>Share Pass on WhatsApp</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

@@ -1,400 +1,239 @@
 @import "tailwindcss";
 
-/* Royal Deep Blue & Electric Gold Theme - Karachi Youth Talk 2026 */
+/* ======================================================== */
+/* BA HUNAR BA IKHTIYAR — VISUAL SYSTEM TOKENS               */
+/* Pearl Ivory, Blush, Lavender, Sage, Deep Burgundy & Gold */
+/* ======================================================== */
 :root {
-  --navy-950: #020713;
-  --navy-900: #040e24;
-  --navy-850: #071638;
-  --navy-800: #0b2152;
-  --navy-700: #102e6e;
-  --navy-600: #194091;
-  
-  --blue-glow: #2563eb;
-  --cyan-400: #38bdf8;
-  --cyan-300: #7dd3fc;
-  
-  --gold-500: #ffcc00;
-  --gold-400: #ffdb15;
-  --gold-300: #ffe666;
-  --gold-glow: rgba(255, 219, 21, 0.45);
-  
-  --bg-dark: #030b1e;
+  --ivory: #FFF9F0;
+  --ivory-surface: #FFFFFF;
+  --lavender: #E9D7EB;
+  --lavender-soft: #F5ECF7;
+  --blush: #F4E4EB;
+  --blush-soft: #FAF2F6;
+  --sage: #D7DDC8;
+  --sage-light: #EBF0E1;
+  --burgundy: #69083F;
+  --burgundy-dark: #4D052E;
+  --burgundy-glow: rgba(105, 8, 63, 0.25);
+  --gold: #D5A14A;
+  --gold-light: #F2CE87;
+  --gold-soft: #FCF4E4;
+  --gold-border: rgba(213, 161, 74, 0.45);
+  --ink: #3D2233;
+  --ink-muted: #6B4D60;
+  --ink-light: #8E7084;
 }
 
-/* Base Styles (box-sizing/margin/padding reset comes from Tailwind preflight,
-   which lives in a layer so utility classes like p-4 can still override it) */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background: var(--bg-dark);
-  color: #f0f6ff;
-  font-family: "Inter", sans-serif;
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
-  background-image: 
-    radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 15% 45%, rgba(14, 165, 233, 0.16) 0%, transparent 40%),
-    radial-gradient(circle at 75% 75%, rgba(255, 204, 0, 0.1) 0%, transparent 45%),
-    radial-gradient(circle at 50% 95%, rgba(30, 64, 175, 0.25) 0%, transparent 55%);
+  background-image:
+    radial-gradient(ellipse at 85% 10%, rgba(233, 215, 235, 0.55) 0%, transparent 50%),
+    radial-gradient(ellipse at 15% 35%, rgba(244, 228, 235, 0.6) 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 65%, rgba(215, 221, 200, 0.45) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 90%, rgba(242, 206, 135, 0.25) 0%, transparent 55%);
   background-attachment: fixed;
+  min-height: 100vh;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #020713;
+  background: #F8EFE4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #194091;
-  border-radius: 4px;
+  background: #C4913E;
+  border-radius: 5px;
+  border: 2px solid #F8EFE4;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffdb15;
+  background: var(--burgundy);
 }
 
-/* Keyframes */
+/* Typography Helpers */
+.font-serif-luxury {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.font-urdu {
+  font-family: "Noto Nastaliq Urdu", "Urdu Typesetting", "Jameel Noori Nastaleeq", "Noto Sans Arabic", serif;
+  line-height: 2.2 !important;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* Animations */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fadeLeft {
-  from { opacity: 0; transform: translateX(-30px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fadeRight {
-  from { opacity: 0; transform: translateX(30px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes pulseBlueGlow {
-  0%, 100% {
-    box-shadow: 0 0 25px rgba(37, 99, 235, 0.35), 0 0 50px rgba(255, 219, 21, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 45px rgba(56, 189, 248, 0.6), 0 0 80px rgba(255, 219, 21, 0.35);
-  }
-}
-
-@keyframes shimmerWave {
+@keyframes shimmerBurgundy {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-@keyframes borderRotate {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 18px rgba(105, 8, 63, 0.25); }
+  50% { transform: scale(1.02); box-shadow: 0 8px 28px rgba(105, 8, 63, 0.38); }
 }
 
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.anim-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes liveBadgePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+/* Panels & Cards */
+.panel-luxury {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 10px 30px rgba(61, 34, 51, 0.06), 0 1px 3px rgba(61, 34, 51, 0.04);
+  border-radius: 24px;
 }
 
-/* Utility Animation Classes */
-.anim-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.anim-fade-left { animation: fadeLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.anim-fade-right { animation: fadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.anim-float { animation: floatSlow 4s ease-in-out infinite; }
-.anim-glow { animation: pulseBlueGlow 3s ease-in-out infinite; }
-.anim-spin { animation: spinSlow 20s linear infinite; }
-.anim-live { animation: liveBadgePulse 1.8s ease-in-out infinite; }
-
-/* Text Gradients */
-.grad-gold {
-  background: linear-gradient(135deg, #ffffff 0%, #ffdb15 35%, #ffcc00 70%, #ffffff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmerWave 6s linear infinite;
-}
-
-.grad-blue {
-  background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #2563eb 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Glassmorphism Styles */
-.glass-panel {
-  background: rgba(7, 22, 56, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-}
-
-.glass-card {
-  background: rgba(11, 33, 82, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(56, 189, 248, 0.15);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(255, 219, 21, 0.55);
-  box-shadow: 0 16px 45px rgba(37, 99, 235, 0.25), 0 0 25px rgba(255, 219, 21, 0.2);
-}
-
-/* Yellow Poster Brush Ribbon Style */
-.yellow-brush-badge {
-  background: linear-gradient(90deg, #ffdb15, #ffcc00);
-  color: #030b1e;
-  font-family: "Bebas Neue", sans-serif;
-  letter-spacing: 0.05em;
-  padding: 8px 24px;
-  transform: skewX(-6deg);
-  display: inline-block;
-  box-shadow: 0 6px 20px rgba(255, 219, 21, 0.35);
-}
-
-.yellow-brush-badge > span {
-  display: inline-block;
-  transform: skewX(6deg);
-}
-
-/* Surprise Gift Card */
-.surprise-box {
-  background: linear-gradient(135deg, rgba(14, 42, 107, 0.85) 0%, rgba(6, 21, 56, 0.95) 100%);
-  border: 2px solid #ffdb15;
+.panel-sage {
+  background: rgba(235, 240, 225, 0.82);
+  border: 1px solid rgba(215, 221, 200, 0.9);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(255, 219, 21, 0.25);
 }
 
-/* Interactive Modern Buttons */
-.btn-primary-gold {
+.panel-blush {
+  background: rgba(250, 242, 246, 0.85);
+  border: 1px solid rgba(244, 228, 235, 0.95);
+  border-radius: 20px;
+}
+
+/* Buttons */
+.btn-burgundy {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 15px 32px;
-  border-radius: 50px;
-  font-family: "Oswald", sans-serif;
+  padding: 14px 32px;
+  border-radius: 9999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-weight: 700;
-  font-size: 1.02rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  border: none;
-  background: linear-gradient(135deg, #ffdb15 0%, #ffcc00 50%, #f5c518 100%);
-  color: #030b1e;
-  box-shadow: 0 6px 25px rgba(255, 219, 21, 0.5);
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+  color: #FFF9F0;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(105, 8, 63, 0.28);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
-.btn-primary-gold::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  transform: skewX(-25deg);
-  transition: 0.6s;
-}
-
-.btn-primary-gold:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 35px rgba(255, 219, 21, 0.75);
-}
-
-.btn-primary-gold:hover::after {
-  left: 150%;
-}
-
-.btn-whatsapp-modern {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 15px 30px;
-  border-radius: 50px;
-  font-family: "Oswald", sans-serif;
-  font-weight: 700;
-  font-size: 1.02rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid rgba(37, 211, 102, 0.5);
-  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 25px rgba(37, 211, 102, 0.4);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-whatsapp-modern:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 35px rgba(37, 211, 102, 0.6);
-}
-
-.btn-outline-gold {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 14px 28px;
-  border-radius: 50px;
-  font-family: "Oswald", sans-serif;
-  font-weight: 600;
-  font-size: 0.98rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  border: 1.5px solid rgba(255, 219, 21, 0.7);
-  background: rgba(255, 219, 21, 0.08);
-  color: #ffdb15;
-  transition: all 0.3s ease;
-}
-
-.btn-outline-gold:hover {
-  background: rgba(255, 219, 21, 0.2);
-  border-color: #ffdb15;
+.btn-burgundy:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 219, 21, 0.35);
+  box-shadow: 0 10px 28px rgba(105, 8, 63, 0.4);
+  border-color: var(--gold-light);
+  color: #FFFFFF;
 }
 
-/* Compact secondary action chips (Pass, DP, WhatsApp) */
-.tool-chip {
+.btn-burgundy:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-gold-outline {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 50px;
-  font-family: "Oswald", sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 9999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
   text-decoration: none;
-  color: #e0f2fe;
-  background: rgba(11, 33, 82, 0.6);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  border: 1.5px solid var(--gold);
+  background: rgba(255, 249, 240, 0.8);
+  color: var(--burgundy);
   transition: all 0.25s ease;
 }
 
-.tool-chip:hover {
-  color: #ffdb15;
-  border-color: rgba(255, 219, 21, 0.6);
-  background: rgba(255, 219, 21, 0.08);
+.btn-gold-outline:hover {
+  background: var(--gold-soft);
   transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(213, 161, 74, 0.25);
 }
 
-.tool-chip-wa:hover {
-  color: #4ade80;
-  border-color: rgba(37, 211, 102, 0.6);
-  background: rgba(37, 211, 102, 0.08);
-}
-
-/* Scroll reveal (CSS scroll-driven; browsers without support just show content).
-   Uses `translate` rather than `transform` so hover transforms on cards still work. */
-@keyframes revealUp {
-  from { opacity: 0; translate: 0 40px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: revealUp linear both;
-      animation-timeline: view();
-      animation-range: entry 5% cover 25%;
-    }
-  }
-}
-
-/* Feature Badge */
-.feature-badge {
+.btn-whatsapp {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 18px;
-  border-radius: 50px;
-  background: rgba(37, 99, 235, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  font-family: "Oswald", sans-serif;
-  font-size: 0.76rem;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 9999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-weight: 700;
-  color: #7dd3fc;
-  letter-spacing: 0.15em;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+  transition: all 0.25s ease;
+}
+
+.btn-whatsapp:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+}
+
+/* Badges */
+.badge-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #F9E7C2 0%, #F4D389 100%);
+  border: 1px solid var(--gold);
+  color: var(--burgundy-dark);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* Speaker Frame with Electric Blue & Gold Rotating Aura */
-.speaker-avatar-frame {
-  position: relative;
-  border-radius: 30px;
-  padding: 4px;
-  background: linear-gradient(135deg, #ffdb15 0%, #2563eb 50%, #ffdb15 100%);
-  background-size: 300% 300%;
-  animation: borderRotate 6s ease infinite;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 50px rgba(37, 99, 235, 0.35);
+.badge-burgundy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: var(--burgundy);
+  color: #FFF9F0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--gold);
 }
 
-/* Section Header Bar */
-.section-accent-bar {
-  display: block;
-  width: 70px;
-  height: 4px;
-  background: linear-gradient(90deg, #ffdb15, #38bdf8);
-  border-radius: 2px;
-  margin: 0 auto 16px;
-}
-
-/* ======================================================== */
-/* SMALL MOBILE RESPONSIVE GUARDS (< 640px)                */
-/* ======================================================== */
+/* Mobile responsive constraints */
 @media (max-width: 640px) {
-  html, body {
-    overflow-x: hidden !important;
-    max-width: 100vw !important;
-  }
-
-  .btn-primary-gold,
-  .btn-whatsapp-modern,
-  .btn-outline-gold {
+  .btn-burgundy,
+  .btn-gold-outline,
+  .btn-whatsapp {
     width: 100% !important;
-    padding: 13px 18px !important;
+    padding: 13px 20px !important;
     font-size: 0.92rem !important;
-    letter-spacing: 0.04em !important;
-    box-sizing: border-box !important;
-  }
-
-  .glass-card,
-  .glass-panel {
-    padding: 20px 16px !important;
-    border-radius: 18px !important;
-  }
-
-  .speaker-avatar-frame {
-    border-radius: 20px !important;
   }
 }
-

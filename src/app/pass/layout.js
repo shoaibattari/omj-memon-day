@@ -1,7 +1,8 @@
+import { EVENT } from "@/config/event";
+
 export const metadata = {
-  title: "Get Entry Pass",
-  description:
-    "Generate and download your official entry pass for Karachi Youth Talk 2026. Free entry for everyone at Husein Ebrahim Sports Complex.",
+  title: `Get Entry Pass | ${EVENT.titleEnglish}`,
+  description: `Generate your official attendee entry pass for ${EVENT.titleEnglish} (${EVENT.titleUrdu}) on Sunday, 15 November 2026 at Hoor Bai Hajiani Bantva Memon Community Hall.`,
 };
 
 export default function PassLayout({ children }) {

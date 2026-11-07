@@ -1,155 +1,156 @@
 import Image from "next/image";
-import { FaFacebook, FaWhatsapp, FaInstagram, FaTiktok, FaThreads, FaLinkedin } from "react-icons/fa6";
-
-const SOCIALS = [
-  { label: "Facebook", href: "https://www.facebook.com/creatomationstudio", Icon: FaFacebook },
-  { label: "WhatsApp Channel", href: "https://whatsapp.com/channel/0029VbD31FL5Ui2Tb7S1bK1J", Icon: FaWhatsapp },
-  { label: "Instagram", href: "https://www.instagram.com/creatomationstudio", Icon: FaInstagram },
-  { label: "TikTok", href: "https://www.tiktok.com/@creatomationstudio", Icon: FaTiktok },
-  { label: "Threads", href: "https://www.threads.com/@creatomationstudio", Icon: FaThreads },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/creatomation-studio", Icon: FaLinkedin },
-];
+import Link from "next/link";
+import { EVENT } from "@/config/event";
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
 
   return (
-    <footer style={{ background: "linear-gradient(180deg, #040e24 0%, #020713 100%)", borderTop: "1px solid rgba(255, 219, 21, 0.25)", padding: "60px 24px 30px" }}>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-
-        {/* Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 40, marginBottom: 48 }}>
-
-          {/* Brand */}
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-              <div style={{ width: 50, height: 50, borderRadius: "50%", overflow: "hidden", border: "2px solid rgba(255, 219, 21, 0.5)", background: "#ffffff", position: "relative", flexShrink: 0 }}>
-                <Image src="/omj-logo.png" fill sizes="50px" alt="OMJ" style={{ objectFit: "contain", padding: 3 }} />
+    <footer className="mt-16 sm:mt-24 border-t border-[#D5A14A]/30 bg-gradient-to-b from-[#FFF9F0] via-[#F4E4EB]/40 to-[#E9D7EB]/50 pt-14 pb-10 px-4 sm:px-8 text-[#3D2233]">
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-12">
+          {/* Organizers Branding */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#D5A14A] bg-white p-0.5 shrink-0 shadow-sm">
+                <Image
+                  src={EVENT.assets.bmjLogo}
+                  fill
+                  sizes="48px"
+                  alt="Bantva Memon Jamat"
+                  className="object-contain"
+                />
+              </div>
+              <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#D5A14A] bg-white shrink-0 shadow-sm">
+                <Image
+                  src={EVENT.assets.riseNShineLogo}
+                  fill
+                  sizes="48px"
+                  alt="Rise N Shine Female Empowerment"
+                  className="object-cover"
+                />
               </div>
               <div>
-                <p style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "#ffdb15", textTransform: "uppercase" }}>The Okhai Memon Jamat</p>
-                <p style={{ fontSize: "0.68rem", color: "rgba(224, 242, 254, 0.6)", letterSpacing: "0.1em", textTransform: "uppercase" }}>Unity · Service · Progress</p>
+                <h3 className="font-serif-luxury font-bold text-lg text-[#69083F] leading-tight">
+                  {EVENT.titleEnglish}
+                </h3>
+                <p dir="rtl" className="font-urdu text-sm text-[#69083F] font-semibold leading-none">
+                  {EVENT.titleUrdu} — {EVENT.taglineUrdu}
+                </p>
               </div>
             </div>
-            <p style={{ color: "rgba(224, 242, 254, 0.65)", fontSize: "0.83rem", lineHeight: 1.7, maxWidth: 260 }}>
-              Empowering the youth of Karachi through knowledge, motivation, and leadership. Ask. Learn. Grow.
+
+            <p className="text-xs sm:text-sm text-[#3D2233]/85 leading-relaxed max-w-lg">
+              A joint community initiative by <strong className="text-[#69083F]">Bantva Memon Jamat</strong> and <strong className="text-[#69083F]">Rise N Shine Female Empowerment</strong>, providing women of all backgrounds with essential, practical AI literacy to unlock creative and financial independence from home.
             </p>
-            <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-              {["#AskLearnGrow", "#KarachiYouthTalk", "#OMJ2026"].map(t => (
-                <span key={t} style={{ background: "rgba(37, 99, 235, 0.2)", border: "1px solid rgba(56, 189, 248, 0.3)", color: "#38bdf8", fontSize: "0.64rem", fontFamily: "Oswald, sans-serif", fontWeight: 700, letterSpacing: "0.05em", padding: "4px 10px", borderRadius: 20 }}>{t}</span>
-              ))}
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="badge-burgundy">#BaHunarBaIkhtiyar</span>
+              <span className="badge-gold">#WomenInAI</span>
+              <span className="badge-gold">#ZeroToPro</span>
+              <span className="badge-gold">#BantvaMemonJamat</span>
             </div>
           </div>
 
-          {/* Event Info */}
+          {/* Masterclass Logistics */}
           <div>
-            <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "#ffdb15", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 18 }}>Event Info</h3>
-            {[
-              { label: "Date", val: "Sunday, 27 September 2026" },
-              { label: "Time", val: "7:00 PM – 9:00 PM (After Maghrib)" },
-              { label: "Venue", val: "Husein Ebrahim Sports Complex, Block 3, Hussainabad, Federal B Area, Karachi" },
-            ].map(r => (
-              <div key={r.label} style={{ marginBottom: 12 }}>
-                <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "rgba(255, 219, 21, 0.8)", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 2 }}>{r.label}</p>
-                <p style={{ color: "rgba(224, 242, 254, 0.8)", fontSize: "0.82rem", lineHeight: 1.5 }}>{r.val}</p>
-              </div>
-            ))}
+            <h4 className="font-serif-luxury font-bold text-sm uppercase tracking-wider text-[#69083F] mb-3">
+              Masterclass Details
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#3D2233]/85">
+              <li>
+                <strong className="text-[#69083F] block text-xs uppercase">Date</strong>
+                {EVENT.dateFormatted}
+              </li>
+              <li>
+                <strong className="text-[#69083F] block text-xs uppercase">Time</strong>
+                {EVENT.timeFormatted} ({EVENT.timezoneLabel})
+              </li>
+              <li>
+                <strong className="text-[#69083F] block text-xs uppercase">Venue</strong>
+                {EVENT.venue}
+              </li>
+              <li>
+                <strong className="text-[#69083F] block text-xs uppercase">Admission</strong>
+                {EVENT.admission} (Onsite, Limited Seats)
+              </li>
+            </ul>
           </div>
 
-          {/* Organizers */}
+          {/* Quick Links & Inquiries */}
           <div>
-            <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "#ffdb15", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 18 }}>Organizers</h3>
-            {[
-              { role: "Event Coordinator",       name: "Muhammad Sohail Duroodwala" },
-              { role: "Chairman, Social Welfare & Joint Sec.", name: "Shahid Adam Kath" },
-              { role: "Hon. General Secretary",  name: "Muhammad Arif Tayyab Suriya" },
-            ].map(r => (
-              <div key={r.name} style={{ marginBottom: 12 }}>
-                <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "rgba(56, 189, 248, 0.85)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 2 }}>{r.role}</p>
-                <p style={{ color: "rgba(240, 246, 255, 0.9)", fontSize: "0.82rem", fontWeight: 600 }}>{r.name}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "#ffdb15", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 18 }}>Contact Person</h3>
-            <a href="https://wa.me/923212305259" target="_blank" rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(37, 211, 102, 0.15)", border: "1px solid rgba(37, 211, 102, 0.4)", borderRadius: 10, padding: "10px 14px", textDecoration: "none", marginBottom: 10 }}>
-              <span style={{ fontSize: "1.2rem" }}>💬</span>
-              <div>
-                <p style={{ fontSize: "0.62rem", color: "rgba(224, 242, 254, 0.7)", fontWeight: 600 }}>WhatsApp Inquiry</p>
-                <p style={{ color: "#ffffff", fontSize: "0.85rem", fontWeight: 700 }}>Imran Pasta (0321 2305259)</p>
-              </div>
-            </a>
-            <a href="tel:+923212305259"
-              style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(37, 99, 235, 0.18)", border: "1px solid rgba(56, 189, 248, 0.3)", borderRadius: 10, padding: "10px 14px", textDecoration: "none" }}>
-              <span style={{ fontSize: "1rem", color: "#ffdb15" }}>📞</span>
-              <p style={{ color: "#ffffff", fontSize: "0.85rem", fontWeight: 700 }}>+92 321 2305259</p>
-            </a>
+            <h4 className="font-serif-luxury font-bold text-sm uppercase tracking-wider text-[#69083F] mb-3">
+              Quick Links
+            </h4>
+            <ul className="space-y-2 text-xs sm:text-sm font-medium">
+              <li>
+                <Link href="/" className="hover:text-[#69083F] transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/dp" className="hover:text-[#69083F] transition-colors">
+                  Create Attendee DP
+                </Link>
+              </li>
+              <li>
+                <Link href="/pass" className="hover:text-[#69083F] transition-colors">
+                  Download Entry Pass
+                </Link>
+              </li>
+              <li className="pt-2 text-xs text-[#3D2233]/70">
+                Official WhatsApp group and registration links will be published here upon launch.
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Developer Credit Card */}
-        <div className="rounded-3xl border border-[#ffdb15]/20 bg-gradient-to-br from-[#0b2152]/60 via-[#071638]/50 to-[#020713]/80 p-5 sm:p-6 mb-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-sky-100/40 mb-4" style={{ fontFamily: "Oswald, sans-serif" }}>
-            Designed &amp; Developed By
-          </p>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://shoaib-memon.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-white"
-            >
-              <Image src="/creatomation-logo.png" fill sizes="56px" alt="Creatomation Studio" className="object-contain p-1" />
-            </a>
-            <div className="min-w-0">
-              <a
-                href="https://shoaib-memon.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-lg font-bold text-white hover:text-[#ffdb15] transition-colors"
-                style={{ fontFamily: "Oswald, sans-serif" }}
-              >
-                Creatomation Studio
-              </a>
-              <a
-                href="https://wa.me/923313416850"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="WhatsApp: 0331 3416850"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ffdb15] hover:text-[#25D366] transition-colors"
-              >
-                Shoaib Abdul Sattar Khosa <FaWhatsapp size={13} />
-              </a>
-              <span className="block text-xs text-sky-100/50 mt-0.5">AI · Automation · Web Development · Digital Solutions</span>
+        {/* Developer Attribution Card (Preserved per specification) */}
+        <div className="rounded-2xl border border-[#D5A14A]/40 bg-white/70 p-4 sm:p-5 mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3 text-center sm:text-left">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#FFF9F0] border border-[#D5A14A]/40 p-1 shrink-0">
+              <Image
+                src={EVENT.developer.logo}
+                fill
+                sizes="40px"
+                alt={EVENT.developer.name}
+                className="object-contain"
+              />
+            </div>
+            <div>
+              <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#69083F]">
+                Website Designed &amp; Developed By
+              </p>
+              <p className="text-sm font-bold text-[#3D2233]">
+                {EVENT.developer.developerName} •{" "}
+                <a
+                  href={EVENT.developer.portfolioUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#69083F] hover:underline"
+                >
+                  {EVENT.developer.name}
+                </a>
+              </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-3 mt-6">
-            {SOCIALS.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                title={label}
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/[0.06] border border-white/10 text-sky-100/80 hover:text-[#ffdb15] hover:border-[#ffdb15]/50 hover:bg-[#ffdb15]/10 hover:-translate-y-0.5 transition-all"
-              >
-                <Icon size={17} />
-              </a>
-            ))}
-          </div>
+          <a
+            href={EVENT.developer.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-bold text-[#69083F] bg-[#FFF9F0] border border-[#D5A14A]/60 px-4 py-2 rounded-full hover:bg-[#F4E4EB] transition-colors shrink-0"
+          >
+            Visit Developer Portfolio →
+          </a>
         </div>
 
-        {/* Bottom Bar */}
-        <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.08)", paddingTop: 22, textAlign: "center" }}>
-          <p style={{ color: "rgba(224, 242, 254, 0.4)", fontSize: "0.72rem" }}>
-            © {year} The Okhai Memon Jamat. All rights reserved.
+        {/* Copyright notice */}
+        <div className="border-t border-[#D5A14A]/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#3D2233]/70 text-center sm:text-left">
+          <p>
+            © {currentYear} {EVENT.organizers.map((o) => o.name).join(" &amp; ")}. All rights reserved.
           </p>
-          <p style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "0.68rem", color: "rgba(56, 189, 248, 0.6)", textTransform: "uppercase", letterSpacing: "0.2em", marginTop: 6 }}>
-            Ask · Learn · Grow | Better Youth, Brighter Future
+          <p className="italic">
+            {EVENT.titleUrdu} — {EVENT.titleEnglish} ({EVENT.mainHeading})
           </p>
         </div>
       </div>

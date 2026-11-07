@@ -1,14 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
+import { EVENT } from "@/config/event";
 
 function pad(n) {
   return String(n).padStart(2, "0");
 }
 
-const TARGET = new Date("2026-09-27T19:00:00+05:00").getTime();
-
-function calcTime() {
-  const diff = TARGET - Date.now();
+function calcTime(targetMs) {
+  const diff = targetMs - Date.now();
   if (diff <= 0) return { d: 0, h: 0, m: 0, s: 0, done: true };
   return {
     d: Math.floor(diff / 86400000),
@@ -21,16 +20,17 @@ function calcTime() {
 
 export default function Countdown() {
   const [mounted, setMounted] = useState(false);
+  const targetMs = new Date(EVENT.targetDateISO).getTime();
   const [time, setTime] = useState({ d: 0, h: 0, m: 0, s: 0, done: false });
 
   useEffect(() => {
     setMounted(true);
-    setTime(calcTime());
+    setTime(calcTime(targetMs));
     const interval = setInterval(() => {
-      setTime(calcTime());
+      setTime(calcTime(targetMs));
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [targetMs]);
 
   const units = [
     { label: "Days", val: mounted ? time.d : 0 },
@@ -41,76 +41,43 @@ export default function Countdown() {
 
   if (mounted && time.done) {
     return (
-      <div style={{ textAlign: "center", padding: "16px" }}>
-        <p
-          style={{
-            fontFamily: "Oswald, sans-serif",
-            fontSize: "1.6rem",
-            color: "#ffdb15",
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-          }}
-        >
-          🎉 The Event is Live Now!
+      <div className="panel-luxury max-w-xl mx-auto p-6 sm:p-8 text-center border-2 border-[#D5A14A]">
+        <div className="inline-block p-3 rounded-full bg-[#E9D7EB] text-[#69083F] text-2xl mb-2">
+          ⏰
+        </div>
+        <p className="font-serif-luxury text-xl sm:text-2xl text-[#69083F] font-bold">
+          The scheduled start time has arrived
+        </p>
+        <p className="text-xs sm:text-sm text-[#3D2233]/80 mt-1">
+          {EVENT.venue} • {EVENT.timeFormatted} PKT
         </p>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
-        gap: "clamp(6px, 2vw, 16px)",
-        maxWidth: 520,
-        margin: "0 auto",
-        width: "100%",
-      }}
-    >
-      {units.map((unit) => (
-        <div
-          key={unit.label}
-          style={{
-            background: "linear-gradient(145deg, rgba(16, 46, 110, 0.85) 0%, rgba(4, 14, 38, 0.95) 100%)",
-            border: "1px solid rgba(255, 219, 21, 0.35)",
-            borderRadius: "clamp(10px, 2.5vw, 18px)",
-            padding: "clamp(10px, 2.2vw, 16px) clamp(4px, 1.2vw, 12px)",
-            textAlign: "center",
-            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(56, 189, 248, 0.25)",
-            backdropFilter: "blur(12px)",
-            minWidth: 0,
-          }}
-        >
-          <p
-            suppressHydrationWarning
-            style={{
-              fontFamily: "Bebas Neue, sans-serif",
-              fontSize: "clamp(1.7rem, 5.5vw, 3.2rem)",
-              color: "#ffdb15",
-              lineHeight: 1,
-              marginBottom: 3,
-              textShadow: "0 0 20px rgba(255, 219, 21, 0.45)",
-            }}
+    <div className="w-full max-w-xl mx-auto">
+      <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
+        {units.map((unit) => (
+          <div
+            key={unit.label}
+            className="panel-luxury flex flex-col items-center justify-center p-3 sm:p-5 rounded-2xl sm:rounded-3xl border border-[#D5A14A]/40 bg-[#FFFFFF]/90 shadow-sm"
           >
-            {mounted ? pad(unit.val) : "--"}
-          </p>
-          <span
-            style={{
-              fontFamily: "Oswald, sans-serif",
-              fontSize: "clamp(0.58rem, 1.8vw, 0.7rem)",
-              color: "rgba(224, 242, 254, 0.75)",
-              textTransform: "uppercase",
-              letterSpacing: "clamp(0.04em, 0.2vw, 0.14em)",
-              fontWeight: 600,
-              display: "block",
-            }}
-          >
-            {unit.label}
-          </span>
-        </div>
-      ))}
+            <p
+              suppressHydrationWarning
+              className="font-serif-luxury text-2xl sm:text-4xl lg:text-5xl font-black text-[#69083F] leading-none mb-1"
+            >
+              {mounted ? pad(unit.val) : "--"}
+            </p>
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.14em] uppercase text-[#69083F]/70">
+              {unit.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="text-center text-xs font-semibold text-[#3D2233]/70 mt-3 flex items-center justify-center gap-1.5">
+        <span>🕒</span> Target: Sunday, 15 Nov 2026 at 3:30 PM ({EVENT.timezoneLabel})
+      </p>
     </div>
   );
 }

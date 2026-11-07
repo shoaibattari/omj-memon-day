@@ -1,38 +1,35 @@
 import "./globals.css";
+import { EVENT } from "@/config/event";
 
 export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://omj-memon-day.vercel.app"
-  ),
+  metadataBase: new URL(EVENT.links.websiteUrl),
   title: {
-    default: "Karachi Youth Talk 2026 | The Okhai Memon Jamat",
-    template: "%s | Karachi Youth Talk 2026",
+    default: `${EVENT.titleUrdu} | ${EVENT.titleEnglish} - Free Masterclass for Women`,
+    template: `%s | ${EVENT.titleEnglish}`,
   },
-  description:
-    "Sunday 27 September 2026 | 7:00 PM to 9:00 PM | Husein Ebrahim Sports Complex, Hussainabad, Karachi. Keynote by Soban Attari: 'The Future of Youth: From Threats to Opportunities'. Free Entry - Register your pass now!",
+  description: `${EVENT.eventLabel}: ${EVENT.supportingLine}. ${EVENT.dateFormatted} at ${EVENT.timeFormatted} PKT. Venue: ${EVENT.venue}. Organized by ${EVENT.organizers.map((o) => o.name).join(" and ")}.`,
   keywords: [
-    "Karachi Youth Talk 2026",
-    "Okhai Memon Jamat",
-    "OMJ",
-    "OMYS",
-    "Soban Attari",
-    "Youth Conference Karachi",
-    "Husein Ebrahim Sports Complex",
-    "Hussainabad",
-    "Free Event Karachi",
-    "Career Guidance",
-    "Youth Empowerment",
+    EVENT.titleUrdu,
+    EVENT.titleEnglish,
+    "Ba Hunar Ba Ikhtiyar",
+    "Bantva Memon Jamat",
+    "BMJ Karachi",
+    "Rise N Shine Female Empowerment",
+    "Women AI Masterclass",
+    "Ms. Saba Vayani",
+    "Free Masterclass for Women",
+    "Learn AI Earn from Home",
+    "Hoor Bai Hajiani Bantva Memon Community Hall",
   ],
-  authors: [{ name: "The Okhai Memon Jamat", url: "https://omj-memon-day.vercel.app" }],
-  creator: "The Okhai Memon Jamat (OMJ)",
-  publisher: "The Okhai Memon Jamat (OMJ)",
-  applicationName: "Karachi Youth Talk 2026",
+  authors: EVENT.organizers.map((o) => ({ name: o.name })),
+  creator: "Bantva Memon Jamat & Rise N Shine",
+  publisher: "Bantva Memon Jamat & Rise N Shine",
+  applicationName: EVENT.titleEnglish,
   openGraph: {
-    title: "Karachi Youth Talk 2026 | The Okhai Memon Jamat",
-    description:
-      "Sunday 27 September 2026 • 7:00 PM to 9:00 PM • Keynote by Soban Attari at Husein Ebrahim Sports Complex, Karachi. Free entry - Register your pass now!",
+    title: `${EVENT.titleUrdu} — ${EVENT.titleEnglish} | ${EVENT.eventLabel}`,
+    description: `${EVENT.mainHeading}: ${EVENT.supportingLine}. ${EVENT.dateFormatted} • ${EVENT.timeFormatted} at ${EVENT.venue}. Free entry for women.`,
     url: "/",
-    siteName: "Karachi Youth Talk 2026",
+    siteName: EVENT.titleEnglish,
     locale: "en_PK",
     type: "website",
     images: [
@@ -40,17 +37,15 @@ export const metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Karachi Youth Talk 2026 - The Okhai Memon Jamat",
+        alt: `${EVENT.titleEnglish} - ${EVENT.eventLabel}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Karachi Youth Talk 2026 | The Okhai Memon Jamat",
-    description:
-      "Sunday 27 September 2026 • Keynote by Soban Attari at Husein Ebrahim Sports Complex, Karachi. Free Entry - Register now!",
+    title: `${EVENT.titleUrdu} — ${EVENT.titleEnglish}`,
+    description: `${EVENT.dateFormatted} • ${EVENT.timeFormatted} at ${EVENT.venue}. ${EVENT.supportingLine}.`,
     images: ["/twitter-image"],
-    creator: "@okhaimemonjamat",
   },
   robots: {
     index: true,
@@ -66,18 +61,60 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `${EVENT.titleEnglish} - ${EVENT.eventLabel}`,
+    alternateName: EVENT.titleUrdu,
+    description: `${EVENT.supportingLine}. Free onsite masterclass for women held at ${EVENT.venue}.`,
+    startDate: EVENT.targetDateISO,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    location: {
+      "@type": "Place",
+      name: EVENT.venue,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Karachi",
+        addressCountry: "PK",
+      },
+    },
+    image: [`${EVENT.links.websiteUrl}${EVENT.assets.poster}`],
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "PKR",
+      availability: "https://schema.org/LimitedAvailability",
+      validFrom: "2026-11-01T00:00:00+05:00",
+    },
+    performer: {
+      "@type": "Person",
+      name: EVENT.trainer.name,
+      jobTitle: EVENT.trainer.role,
+    },
+    organizer: EVENT.organizers.map((o) => ({
+      "@type": "Organization",
+      name: o.name,
+    })),
+  };
+
   return (
     <html lang="en">
       <head>
-        <meta name="theme-color" content="#030b1e" />
+        <meta name="theme-color" content="#FFF9F0" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
-      <body>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
