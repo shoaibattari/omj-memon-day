@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { EVENT } from "@/config/event";
+import { FaClock } from "react-icons/fa";
 
 function pad(n) {
   return String(n).padStart(2, "0");
@@ -42,8 +43,8 @@ export default function Countdown() {
   if (mounted && time.done) {
     return (
       <div className="panel-luxury max-w-xl mx-auto p-6 sm:p-8 text-center border-2 border-[#D5A14A]">
-        <div className="inline-block p-3 rounded-full bg-[#E9D7EB] text-[#69083F] text-2xl mb-2">
-          ⏰
+        <div className="inline-block p-4 rounded-full bg-[#E9D7EB] text-[#69083F] text-2xl mb-2 shadow-xs">
+          <FaClock />
         </div>
         <p className="font-serif-luxury text-xl sm:text-2xl text-[#69083F] font-bold">
           The scheduled start time has arrived
@@ -76,7 +77,8 @@ export default function Countdown() {
         ))}
       </div>
       <p className="text-center text-xs font-semibold text-[#3D2233]/70 mt-3 flex items-center justify-center gap-1.5">
-        <span>🕒</span> Target: Sunday, 15 Nov 2026 at 3:30 PM ({EVENT.timezoneLabel})
+        <FaClock className="text-xs text-[#69083F]" />
+        <span>Target: Sunday, 15 Nov 2026 at 3:30 PM ({EVENT.timezoneLabel})</span>
       </p>
     </div>
   );

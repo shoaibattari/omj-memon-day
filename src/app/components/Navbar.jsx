@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { EVENT } from "@/config/event";
+import { FaPalette, FaTicketAlt, FaArrowLeft } from "react-icons/fa";
 
 export default function Navbar({ showBack = false }) {
   const [scrolled, setScrolled] = useState(false);
@@ -99,7 +100,8 @@ export default function Navbar({ showBack = false }) {
                 href="/"
                 className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-4 rounded-full text-xs sm:text-sm font-bold text-[#69083F] bg-[#FFF9F0] border border-[#D5A14A]/50 hover:bg-[#F4E4EB] transition-colors"
               >
-                <span aria-hidden>←</span> Home
+                <FaArrowLeft className="text-xs" />
+                <span>Home</span>
               </Link>
             ) : (
               <>
@@ -107,7 +109,7 @@ export default function Navbar({ showBack = false }) {
                   href="/dp"
                   className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold text-[#3D2233] hover:text-[#69083F] hover:bg-[#F4E4EB]/60 transition-colors"
                 >
-                  <span aria-hidden className="hidden sm:inline">🖼️</span>
+                  <FaPalette className="text-xs text-[#69083F] hidden sm:inline" />
                   <span>
                     <span className="hidden sm:inline">Make </span>DP
                   </span>
@@ -116,7 +118,7 @@ export default function Navbar({ showBack = false }) {
                   href="/pass"
                   className="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold text-[#3D2233] hover:text-[#69083F] hover:bg-[#F4E4EB]/60 transition-colors"
                 >
-                  <span aria-hidden className="hidden sm:inline">🎟️</span>
+                  <FaTicketAlt className="text-xs text-[#69083F] hidden sm:inline" />
                   <span>
                     <span className="hidden sm:inline">Entry </span>Pass
                   </span>
@@ -124,6 +126,8 @@ export default function Navbar({ showBack = false }) {
                 <a
                   href={EVENT.links.registrationUrl || "#"}
                   onClick={handleRegisterClick}
+                  target={EVENT.links.registrationUrl ? "_blank" : undefined}
+                  rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
                   className="group inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold text-[#FFF9F0] bg-gradient-to-r from-[#69083F] to-[#4D052E] border border-[#D5A14A] shadow-[0_4px_16px_rgba(105,8,63,0.3)] hover:shadow-[0_6px_22px_rgba(105,8,63,0.45)] transition-all"
                 >
                   Register

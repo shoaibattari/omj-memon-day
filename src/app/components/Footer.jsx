@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { EVENT } from "@/config/event";
+import { SiGooglemaps } from "react-icons/si";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -68,7 +69,24 @@ export default function Footer() {
               </li>
               <li>
                 <strong className="text-[#69083F] block text-xs uppercase">Venue</strong>
-                {EVENT.venue}
+                {EVENT.links.googleMapsUrl ? (
+                  <a
+                    href={EVENT.links.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block text-xs text-[#3D2233]/90 hover:text-[#69083F] transition-colors"
+                    title="Click to view on Google Maps"
+                  >
+                    <span className="font-semibold group-hover:underline">{EVENT.venue}</span>
+                    <span className="flex items-center gap-1.5 font-bold text-[#69083F] mt-1.5 text-[11px] bg-[#FFF9F0] border border-[#D5A14A]/40 w-fit px-3 py-1 rounded-full group-hover:bg-[#69083F] group-hover:text-[#FFF9F0] transition-colors shadow-xs">
+                      <SiGooglemaps className="text-xs text-[#EA4335] group-hover:text-[#FFF9F0]" />
+                      <span>Open in Google Maps</span>
+                      <span className="text-[9px]">↗</span>
+                    </span>
+                  </a>
+                ) : (
+                  <span>{EVENT.venue}</span>
+                )}
               </li>
               <li>
                 <strong className="text-[#69083F] block text-xs uppercase">Admission</strong>

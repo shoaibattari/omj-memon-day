@@ -23,7 +23,14 @@ import {
   FaPalette,
   FaBookOpen,
   FaChevronDown,
+  FaRobot,
+  FaLightbulb,
+  FaGraduationCap,
+  FaUserGraduate,
+  FaStore,
+  FaBriefcase,
 } from "react-icons/fa";
+import { SiGooglemaps } from "react-icons/si";
 
 export default function HomePage() {
   const [posterOpen, setPosterOpen] = useState(false);
@@ -118,8 +125,8 @@ export default function HomePage() {
             {/* Logistics Snapshot Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left">
               <div className="panel-luxury p-3.5 sm:p-4 rounded-2xl flex items-start gap-3 border border-[#D5A14A]/40">
-                <div className="w-9 h-9 rounded-xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center shrink-0 text-base font-bold">
-                  📅
+                <div className="w-9 h-9 rounded-xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center shrink-0 text-base shadow-xs">
+                  <FaCalendarAlt />
                 </div>
                 <div>
                   <p className="text-[10px] uppercase font-bold text-[#69083F] tracking-wider">Date</p>
@@ -131,8 +138,8 @@ export default function HomePage() {
               </div>
 
               <div className="panel-luxury p-3.5 sm:p-4 rounded-2xl flex items-start gap-3 border border-[#D5A14A]/40">
-                <div className="w-9 h-9 rounded-xl bg-[#F4E4EB] text-[#69083F] flex items-center justify-center shrink-0 text-base font-bold">
-                  🕒
+                <div className="w-9 h-9 rounded-xl bg-[#F4E4EB] text-[#69083F] flex items-center justify-center shrink-0 text-base shadow-xs">
+                  <FaClock />
                 </div>
                 <div>
                   <p className="text-[10px] uppercase font-bold text-[#69083F] tracking-wider">Time</p>
@@ -143,18 +150,33 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="panel-luxury p-3.5 sm:p-4 rounded-2xl flex items-start gap-3 border border-[#D5A14A]/40">
-                <div className="w-9 h-9 rounded-xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center shrink-0 text-base font-bold">
-                  🏛️
+              <a
+                href={EVENT.links.googleMapsUrl || "#venue"}
+                target={EVENT.links.googleMapsUrl ? "_blank" : undefined}
+                rel={EVENT.links.googleMapsUrl ? "noopener noreferrer" : undefined}
+                className="group panel-luxury p-3.5 sm:p-4 rounded-2xl flex items-start gap-3 border border-[#D5A14A]/40 hover:border-[#69083F] hover:shadow-md transition-all cursor-pointer relative"
+                title="Click to open location in Google Maps"
+              >
+                <div className="w-9 h-9 rounded-xl bg-[#D7DDC8] group-hover:bg-[#FFF9F0] border border-transparent group-hover:border-[#D5A14A]/50 text-[#3D2233] flex items-center justify-center shrink-0 text-base font-bold transition-all shadow-xs">
+                  <FaMapMarkerAlt className="text-[#69083F] group-hover:hidden transition-transform" />
+                  <SiGooglemaps className="hidden group-hover:inline-block text-[#EA4335] text-lg transition-transform animate-pulse" />
                 </div>
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-[#69083F] tracking-wider">Venue</p>
-                  <p className="text-xs sm:text-sm font-extrabold text-[#3D2233] line-clamp-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-[10px] uppercase font-bold text-[#69083F] tracking-wider">Venue</p>
+                    <span className="text-[10px] font-bold text-[#69083F] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-[#FFF9F0] px-1.5 py-0.5 rounded-full border border-[#D5A14A]/40">
+                      <SiGooglemaps className="text-[9px] text-[#EA4335]" />
+                      <span>Map ↗</span>
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm font-extrabold text-[#3D2233] line-clamp-1 group-hover:text-[#69083F] transition-colors">
                     Hoor Bai Hajiani
                   </p>
-                  <p className="text-[11px] text-[#3D2233]/70 truncate">BMJ Community Hall</p>
+                  <p className="text-[11px] text-[#3D2233]/70 truncate group-hover:text-[#69083F]/80">
+                    BMJ Community Hall
+                  </p>
                 </div>
-              </div>
+              </a>
             </div>
 
             {/* CTAs */}
@@ -162,6 +184,8 @@ export default function HomePage() {
               <a
                 href={EVENT.links.registrationUrl || "#"}
                 onClick={handleRegisterClick}
+                target={EVENT.links.registrationUrl ? "_blank" : undefined}
+                rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
                 className="btn-burgundy w-full sm:w-auto"
               >
                 <span>Register Free Now</span>
@@ -171,6 +195,8 @@ export default function HomePage() {
               <a
                 href={EVENT.links.whatsappCommunityUrl || "#"}
                 onClick={handleWaClick}
+                target={EVENT.links.whatsappCommunityUrl ? "_blank" : undefined}
+                rel={EVENT.links.whatsappCommunityUrl ? "noopener noreferrer" : undefined}
                 className="btn-gold-outline w-full sm:w-auto flex items-center justify-center gap-2"
               >
                 <FaWhatsapp className="text-emerald-600 text-lg" />
@@ -379,9 +405,9 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40">
-              <div className="w-12 h-12 rounded-2xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center text-2xl">
-                🤖
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40 hover:border-[#69083F] transition-all">
+              <div className="w-12 h-12 rounded-2xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center text-2xl shadow-xs">
+                <FaRobot />
               </div>
               <h3 className="font-serif-luxury text-xl font-bold text-[#69083F]">
                 Beginner-Friendly AI Literacy
@@ -391,9 +417,9 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40">
-              <div className="w-12 h-12 rounded-2xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center text-2xl">
-                💡
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40 hover:border-[#69083F] transition-all">
+              <div className="w-12 h-12 rounded-2xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center text-2xl shadow-xs">
+                <FaLightbulb />
               </div>
               <h3 className="font-serif-luxury text-xl font-bold text-[#69083F]">
                 Everyday &amp; Creative Workflows
@@ -403,9 +429,9 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40">
-              <div className="w-12 h-12 rounded-2xl bg-[#F4E4EB] text-[#69083F] flex items-center justify-center text-2xl">
-                💼
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl space-y-4 border border-[#D5A14A]/40 hover:border-[#69083F] transition-all">
+              <div className="w-12 h-12 rounded-2xl bg-[#F4E4EB] text-[#69083F] flex items-center justify-center text-2xl shadow-xs">
+                <FaLaptopCode />
               </div>
               <h3 className="font-serif-luxury text-xl font-bold text-[#69083F]">
                 Exploring Earning Opportunities
@@ -441,37 +467,42 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
-                icon: "👩‍🎓",
+                icon: FaUserGraduate,
                 title: "Students",
                 desc: "Enhance your studies, research, presentation preparation, and prepare for future digital career paths.",
               },
               {
-                icon: "🏡",
+                icon: FaHome,
                 title: "Homemakers",
                 desc: "Discover how AI simplifies daily organization, child learning, creative projects, and new hobbies.",
               },
               {
-                icon: "💼",
+                icon: FaBriefcase,
                 title: "Working Professionals",
                 desc: "Boost your office productivity, writing speed, data presentation, and administrative efficiency.",
               },
               {
-                icon: "🧁",
+                icon: FaStore,
                 title: "Home Business Owners",
                 desc: "Level up your product descriptions, social media marketing ideas, customer replies, and branding.",
               },
-            ].map((aud) => (
-              <div
-                key={aud.title}
-                className="panel-luxury p-6 rounded-2xl space-y-3 text-center border border-[#D5A14A]/30 hover:border-[#69083F] transition-all"
-              >
-                <div className="text-4xl mx-auto">{aud.icon}</div>
-                <h3 className="font-serif-luxury text-lg font-bold text-[#69083F]">
-                  {aud.title}
-                </h3>
-                <p className="text-xs text-[#3D2233]/80 leading-relaxed">{aud.desc}</p>
-              </div>
-            ))}
+            ].map((aud) => {
+              const IconComp = aud.icon;
+              return (
+                <div
+                  key={aud.title}
+                  className="panel-luxury p-6 rounded-2xl space-y-3 text-center border border-[#D5A14A]/30 hover:border-[#69083F] transition-all"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-[#E9D7EB]/60 text-[#69083F] flex items-center justify-center text-2xl mx-auto shadow-xs">
+                    <IconComp />
+                  </div>
+                  <h3 className="font-serif-luxury text-lg font-bold text-[#69083F]">
+                    {aud.title}
+                  </h3>
+                  <p className="text-xs text-[#3D2233]/80 leading-relaxed">{aud.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -480,8 +511,8 @@ export default function HomePage() {
       <section className="py-14 sm:py-20 px-4 sm:px-6 bg-[#F4E4EB]/40">
         <div className="max-w-4xl mx-auto">
           <div className="panel-luxury p-8 sm:p-12 rounded-3xl border-2 border-[#D5A14A] relative overflow-hidden text-center space-y-5">
-            <div className="inline-block p-3 rounded-full bg-[#FFF9F0] border border-[#D5A14A]/40 text-3xl">
-              🎓
+            <div className="inline-block p-4 rounded-full bg-[#FFF9F0] border border-[#D5A14A]/40 text-[#69083F] text-3xl shadow-sm">
+              <FaGraduationCap />
             </div>
             <div className="space-y-1">
               <span className="badge-burgundy text-[11px]">
@@ -540,18 +571,34 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center shrink-0 text-lg">
-                    <FaMapMarkerAlt />
+                <a
+                  href={EVENT.links.googleMapsUrl || "#"}
+                  target={EVENT.links.googleMapsUrl ? "_blank" : undefined}
+                  rel={EVENT.links.googleMapsUrl ? "noopener noreferrer" : undefined}
+                  className="group flex items-start gap-3.5 p-3.5 rounded-2xl border border-[#D5A14A]/30 hover:border-[#69083F] bg-[#FFFFFF]/70 hover:bg-[#FAF2F6] transition-all cursor-pointer shadow-xs"
+                  title="Click to open location in Google Maps"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-[#D7DDC8] group-hover:bg-[#FFF9F0] border border-transparent group-hover:border-[#D5A14A] text-[#3D2233] flex items-center justify-center shrink-0 text-xl transition-all shadow-sm">
+                    <FaMapMarkerAlt className="text-[#69083F] group-hover:hidden transition-transform" />
+                    <SiGooglemaps className="hidden group-hover:inline-block text-[#EA4335] text-2xl transition-transform animate-pulse" />
                   </div>
-                  <div>
-                    <p className="text-xs uppercase font-bold text-[#69083F]">Onsite Venue</p>
-                    <p className="text-base sm:text-lg font-extrabold text-[#3D2233]">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs uppercase font-bold text-[#69083F]">Onsite Venue</p>
+                      <span className="text-[11px] font-extrabold text-[#69083F] bg-[#FFF9F0] border border-[#D5A14A]/60 px-3 py-1 rounded-full group-hover:bg-[#69083F] group-hover:text-[#FFF9F0] transition-all flex items-center gap-1.5 shadow-xs">
+                        <SiGooglemaps className="text-xs text-[#EA4335] group-hover:text-[#FFF9F0]" />
+                        <span>Open in Google Maps</span>
+                        <span className="text-[10px]">↗</span>
+                      </span>
+                    </div>
+                    <p className="text-base sm:text-lg font-extrabold text-[#3D2233] group-hover:text-[#69083F] transition-colors mt-0.5">
                       {EVENT.venue}
                     </p>
-                    <p className="text-xs text-[#3D2233]/70">Karachi, Pakistan</p>
+                    <p className="text-xs text-[#3D2233]/70">
+                      Karachi, Pakistan • Click to launch Google Maps directions ↗
+                    </p>
                   </div>
-                </div>
+                </a>
               </div>
 
               {/* Add to Calendar Card */}
@@ -566,9 +613,10 @@ export default function HomePage() {
                   href={getGoogleCalendarUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-burgundy w-full py-3 text-xs"
+                  className="btn-burgundy w-full py-3 text-xs flex items-center justify-center gap-2"
                 >
-                  📅 Add to Google Calendar
+                  <FaCalendarAlt />
+                  <span>Add to Google Calendar</span>
                 </a>
               </div>
             </div>
@@ -591,10 +639,10 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {/* DP Generator Link Card */}
-            <div className="panel-luxury p-6 sm:p-8 rounded-3xl border border-[#D5A14A]/50 space-y-4 flex flex-col justify-between">
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl border border-[#D5A14A]/50 space-y-4 flex flex-col justify-between hover:border-[#69083F] transition-all">
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center text-2xl">
-                  🖼️
+                <div className="w-12 h-12 rounded-2xl bg-[#E9D7EB] text-[#69083F] flex items-center justify-center text-2xl shadow-xs">
+                  <FaPalette />
                 </div>
                 <h3 className="font-serif-luxury text-2xl font-bold text-[#69083F]">
                   Create Your Attendee DP
@@ -610,10 +658,10 @@ export default function HomePage() {
             </div>
 
             {/* Entry Pass Link Card */}
-            <div className="panel-luxury p-6 sm:p-8 rounded-3xl border border-[#D5A14A]/50 space-y-4 flex flex-col justify-between">
+            <div className="panel-luxury p-6 sm:p-8 rounded-3xl border border-[#D5A14A]/50 space-y-4 flex flex-col justify-between hover:border-[#69083F] transition-all">
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center text-2xl">
-                  🎟️
+                <div className="w-12 h-12 rounded-2xl bg-[#D7DDC8] text-[#3D2233] flex items-center justify-center text-2xl shadow-xs">
+                  <FaBookOpen />
                 </div>
                 <h3 className="font-serif-luxury text-2xl font-bold text-[#69083F]">
                   Download Your Entry Pass
@@ -732,6 +780,8 @@ export default function HomePage() {
             <a
               href={EVENT.links.registrationUrl || "#"}
               onClick={handleRegisterClick}
+              target={EVENT.links.registrationUrl ? "_blank" : undefined}
+              rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
               className="btn-burgundy w-full sm:w-auto text-base py-4 px-8"
             >
               <span>Register Free Now</span>
