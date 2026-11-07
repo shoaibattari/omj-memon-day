@@ -138,7 +138,7 @@ export default function PassPage() {
 
   const shareToWhatsApp = () => {
     const text = encodeURIComponent(
-      `🎟️ I've got my Entry Pass for *Karachi Youth Talk 2026* with Keynote Speaker *Soban Attari*!\n\n📅 Sunday, 27 September 2026 • 7:00 PM\n📍 H.E. Sports Complex, Hussainabad, Karachi\n\nGet your pass: ${window.location.origin}/pass\nRegister Free: https://forms.gle/5DPXQKVufUGSsJ3T6`
+      `🎟️ I've got my Entry Pass for *Karachi Youth Talk 2026* with Keynote Speaker *Soban Attari*!\n\n📅 Sunday, 27 September 2026 • 7:00 PM\n📍 H.E. Sports Complex, Hussainabad, Karachi\n\nGet your pass: ${window.location.origin}/pass\n`
     );
     window.open(`https://wa.me/?text=${text}`, "_blank");
   };
