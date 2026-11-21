@@ -111,21 +111,31 @@ export default function Navbar({ showBack = false }) {
                   <FaTicketAlt className="text-xs text-[#69083F]" />
                   <span>Pass</span>
                 </Link>
-                <a
-                  href={EVENT.links.registrationUrl || "#"}
-                  onClick={handleRegisterClick}
-                  target={EVENT.links.registrationUrl ? "_blank" : undefined}
-                  rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
-                  className="group inline-flex items-center justify-center gap-1 h-8 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold text-[#FFF9F0] bg-gradient-to-r from-[#69083F] to-[#4D052E] border border-[#D5A14A] shadow-[0_2px_10px_rgba(105,8,63,0.3)] hover:shadow-[0_4px_16px_rgba(105,8,63,0.45)] transition-all whitespace-nowrap"
-                >
-                  <span>Register</span>
-                  <span
-                    aria-hidden
-                    className="hidden sm:inline transition-transform group-hover:translate-x-0.5 text-[#F2CE87]"
+                {EVENT.registrationClosed ? (
+                  <button
+                    type="button"
+                    onClick={() => setRegModalOpen(true)}
+                    className="group inline-flex items-center justify-center gap-1 h-8 sm:h-10 px-3 sm:px-4 rounded-full text-xs font-bold text-[#FFF9F0] bg-[#69083F]/90 border border-[#D5A14A]/70 shadow-sm hover:bg-[#4D052E] transition-all whitespace-nowrap"
                   >
-                    →
-                  </span>
-                </a>
+                    <span>Closed</span>
+                  </button>
+                ) : (
+                  <a
+                    href={EVENT.links.registrationUrl || "#"}
+                    onClick={handleRegisterClick}
+                    target={EVENT.links.registrationUrl ? "_blank" : undefined}
+                    rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
+                    className="group inline-flex items-center justify-center gap-1 h-8 sm:h-10 px-3.5 sm:px-5 rounded-full text-xs sm:text-sm font-extrabold text-[#FFF9F0] bg-gradient-to-r from-[#69083F] to-[#4D052E] border border-[#D5A14A] shadow-[0_2px_10px_rgba(105,8,63,0.3)] hover:shadow-[0_4px_16px_rgba(105,8,63,0.45)] transition-all whitespace-nowrap"
+                  >
+                    <span>Register</span>
+                    <span
+                      aria-hidden
+                      className="hidden sm:inline transition-transform group-hover:translate-x-0.5 text-[#F2CE87]"
+                    >
+                      →
+                    </span>
+                  </a>
+                )}
               </>
             )}
           </div>
@@ -148,18 +158,27 @@ export default function Navbar({ showBack = false }) {
               📋
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-[#69083F] mb-2 font-serif-luxury">
-              Registration Link Coming Soon
+              {EVENT.registrationClosed ? "Registrations Closed" : "Registration Link Coming Soon"}
             </h3>
             <p className="text-sm text-[#3D2233]/80 leading-relaxed mb-6">
-              Official registration for <strong className="text-[#69083F]">Ba Hunar Ba Ikhtiyar</strong> is opening shortly. Admission is completely free with limited seats at Hoor Bai Hajiani Bantva Memon Community Hall.
+              {EVENT.registrationClosed
+                ? "Official registrations for Ba Hunar Ba Ikhtiyar are now officially closed. All seats have been reserved. If you have already registered, please verify your WhatsApp number to generate your official Entry Pass."
+                : "Official registration for Ba Hunar Ba Ikhtiyar is opening shortly. Admission is completely free with limited seats at Hoor Bai Hajiani Bantva Memon Community Hall."}
             </p>
             <div className="flex flex-col gap-2.5">
               <Link
-                href="/dp"
+                href="/pass"
                 onClick={() => setRegModalOpen(false)}
                 className="w-full py-3 px-4 rounded-full text-sm font-bold text-[#FFF9F0] bg-[#69083F] border border-[#D5A14A] hover:bg-[#4D052E] transition-colors"
               >
-                Create Your Attendee DP Now
+                Generate Your Entry Pass
+              </Link>
+              <Link
+                href="/dp"
+                onClick={() => setRegModalOpen(false)}
+                className="w-full py-2.5 px-4 rounded-full text-sm font-bold text-[#69083F] bg-[#FAF2F6] border border-[#D5A14A]/40 hover:bg-[#E9D7EB] transition-colors"
+              >
+                Create Attendee DP
               </Link>
               <button
                 type="button"

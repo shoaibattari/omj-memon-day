@@ -43,7 +43,7 @@ export default function HomePage() {
   };
 
   const handleRegisterClick = (e) => {
-    if (!EVENT.links.registrationUrl) {
+    if (EVENT.registrationClosed || !EVENT.links.registrationUrl) {
       e.preventDefault();
       setRegNotice(true);
     }
@@ -181,16 +181,26 @@ export default function HomePage() {
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-              <a
-                href={EVENT.links.registrationUrl || "#"}
-                onClick={handleRegisterClick}
-                target={EVENT.links.registrationUrl ? "_blank" : undefined}
-                rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
-                className="btn-burgundy w-full sm:w-auto"
-              >
-                <span>Register Free Now</span>
-                <span className="text-[#F2CE87] text-lg">→</span>
-              </a>
+              {EVENT.registrationClosed ? (
+                <Link
+                  href="/pass"
+                  className="btn-burgundy w-full sm:w-auto flex items-center justify-center gap-2"
+                >
+                  <span>Get Entry Pass</span>
+                  <span className="text-[#F2CE87] text-lg">→</span>
+                </Link>
+              ) : (
+                <a
+                  href={EVENT.links.registrationUrl || "#"}
+                  onClick={handleRegisterClick}
+                  target={EVENT.links.registrationUrl ? "_blank" : undefined}
+                  rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
+                  className="btn-burgundy w-full sm:w-auto"
+                >
+                  <span>Register Free Now</span>
+                  <span className="text-[#F2CE87] text-lg">→</span>
+                </a>
+              )}
 
               <a
                 href={EVENT.links.whatsappCommunityUrl || "#"}
@@ -207,7 +217,13 @@ export default function HomePage() {
             {/* Honest link notes */}
             <div className="text-[11px] text-[#3D2233]/70 space-y-1">
               <p>
-                🌸 Admission is 100% Free • Open to women (Memon &amp; Non-Memon welcome).
+                {EVENT.registrationClosed ? (
+                  <span className="text-[#69083F] font-bold">
+                    🔒 Registrations Closed • Registered attendees can generate their Entry Pass above.
+                  </span>
+                ) : (
+                  <span>🌸 Admission is 100% Free • Open to women (Memon &amp; Non-Memon welcome).</span>
+                )}
               </p>
             </div>
           </div>
@@ -292,18 +308,27 @@ export default function HomePage() {
               📋
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-[#69083F] mb-2 font-serif-luxury">
-              Registration Link Coming Soon
+              {EVENT.registrationClosed ? "Registrations Closed" : "Registration Link Coming Soon"}
             </h3>
             <p className="text-sm text-[#3D2233]/85 leading-relaxed mb-6">
-              Official registration for <strong className="text-[#69083F]">Ba Hunar Ba Ikhtiyar</strong> is opening shortly. Admission is completely free, and seats are strictly limited at Hoor Bai Hajiani Bantva Memon Community Hall.
+              {EVENT.registrationClosed
+                ? "Official registrations for Ba Hunar Ba Ikhtiyar are now closed. All hall seats have been filled. If you have already registered, you can generate your official Entry Pass using your registered WhatsApp number."
+                : "Official registration for Ba Hunar Ba Ikhtiyar is opening shortly. Admission is completely free, and seats are strictly limited at Hoor Bai Hajiani Bantva Memon Community Hall."}
             </p>
             <div className="flex flex-col gap-2.5">
               <Link
-                href="/dp"
+                href="/pass"
                 onClick={() => setRegNotice(false)}
                 className="w-full py-3 px-4 rounded-full text-sm font-bold text-[#FFF9F0] bg-[#69083F] border border-[#D5A14A] hover:bg-[#4D052E] transition-colors"
               >
-                Create Your Attendee DP Now
+                Generate Your Entry Pass
+              </Link>
+              <Link
+                href="/dp"
+                onClick={() => setRegNotice(false)}
+                className="w-full py-2.5 px-4 rounded-full text-sm font-bold text-[#69083F] bg-[#FAF2F6] border border-[#D5A14A]/40 hover:bg-[#E9D7EB] transition-colors"
+              >
+                Create Attendee DP
               </Link>
               <button
                 type="button"
@@ -777,16 +802,26 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <a
-              href={EVENT.links.registrationUrl || "#"}
-              onClick={handleRegisterClick}
-              target={EVENT.links.registrationUrl ? "_blank" : undefined}
-              rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
-              className="btn-burgundy w-full sm:w-auto text-base py-4 px-8"
-            >
-              <span>Register Free Now</span>
-              <span>→</span>
-            </a>
+            {EVENT.registrationClosed ? (
+              <Link
+                href="/pass"
+                className="btn-burgundy w-full sm:w-auto text-base py-4 px-8"
+              >
+                <span>Get Your Entry Pass</span>
+                <span>→</span>
+              </Link>
+            ) : (
+              <a
+                href={EVENT.links.registrationUrl || "#"}
+                onClick={handleRegisterClick}
+                target={EVENT.links.registrationUrl ? "_blank" : undefined}
+                rel={EVENT.links.registrationUrl ? "noopener noreferrer" : undefined}
+                className="btn-burgundy w-full sm:w-auto text-base py-4 px-8"
+              >
+                <span>Register Free Now</span>
+                <span>→</span>
+              </a>
+            )}
             <Link
               href="/dp"
               className="btn-gold-outline w-full sm:w-auto text-base py-3.5 px-6"
@@ -795,7 +830,9 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="text-[11px] text-[#3D2233]/70 font-medium">
-            Seats are strictly limited • Free Admission for Women
+            {EVENT.registrationClosed
+              ? "🔒 Official Registrations Closed • Admission Free for Registered Attendees"
+              : "Seats are strictly limited • Free Admission for Women"}
           </p>
         </div>
       </section>

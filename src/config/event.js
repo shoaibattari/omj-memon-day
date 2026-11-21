@@ -76,6 +76,9 @@ export const EVENT = {
     ink: "#3D2233",
   },
 
+  // Registration Status
+  registrationClosed: true,
+
   // Links & URLs
   // The official registration link, WhatsApp group, phone inquiries and verified Google Map
   // will be populated once officially provided. Currently set to empty to display honest fallback states.
