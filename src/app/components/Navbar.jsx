@@ -28,11 +28,10 @@ export default function Navbar({ showBack = false }) {
       <header className="sticky top-0 z-[100] px-3 sm:px-6 pt-3">
         <nav
           aria-label="Main Navigation"
-          className={`mx-auto max-w-6xl h-16 sm:h-20 flex items-center justify-between gap-3 px-3 sm:px-5 rounded-2xl sm:rounded-full border backdrop-blur-xl transition-all duration-300 ${
-            scrolled
-              ? "bg-[#FFF9F0]/95 border-[#D5A14A]/40 shadow-[0_10px_35px_rgba(61,34,51,0.08)]"
-              : "bg-[#FFF9F0]/85 border-[#D5A14A]/25 shadow-[0_4px_20px_rgba(61,34,51,0.04)]"
-          }`}
+          className={`mx-auto max-w-6xl h-16 sm:h-20 flex items-center justify-between gap-3 px-3 sm:px-5 rounded-2xl sm:rounded-full border backdrop-blur-xl transition-all duration-300 ${scrolled
+            ? "bg-[#FFF9F0]/95 border-[#D5A14A]/40 shadow-[0_10px_35px_rgba(61,34,51,0.08)]"
+            : "bg-[#FFF9F0]/85 border-[#D5A14A]/25 shadow-[0_4px_20px_rgba(61,34,51,0.04)]"
+            }`}
         >
           {/* Brand with both logos */}
           <Link href="/" className="group flex items-center gap-2 sm:gap-3 min-w-0 shrink">
@@ -77,16 +76,16 @@ export default function Navbar({ showBack = false }) {
           </Link>
 
           {/* Event Chip (Desktop) */}
-          <div className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9D7EB]/50 border border-[#D5A14A]/30 text-xs font-semibold text-[#69083F]">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9D7EB]/50 border border-[#D5A14A]/30 text-xs font-semibold text-[#69083F]">
             <span className="relative flex w-2 h-2">
               <span className="absolute inset-0 rounded-full bg-[#69083F] animate-ping opacity-75" />
               <span className="relative w-2 h-2 rounded-full bg-[#69083F]" />
             </span>
-            Sun, 15 Nov · 3:30 PM PKT
+            Orientation Sessions Saturday, 5 December
           </div>
 
           {/* Navigation Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {showBack ? (
               <Link
                 href="/"
@@ -138,7 +137,7 @@ export default function Navbar({ showBack = false }) {
                 )}
               </>
             )}
-          </div>
+          </div> */}
         </nav>
       </header>
 
